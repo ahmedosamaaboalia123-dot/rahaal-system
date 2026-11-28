@@ -36,8 +36,8 @@ BE-C034,Headers Manager,BE-G014,Backend,TBD,TBD,Pending Analysis,0,TBD,TBD — P
 BE-C035,Response Serializer,BE-G015,Backend,TBD,TBD,Pending Analysis,0,TBD,TBD — Pending Stage 03 dependency analysis.
 BE-C036,Compression Manager,BE-G015,Backend,TBD,TBD,Pending Analysis,0,TBD,TBD — Pending Stage 03 dependency analysis.
 BE-C037,Response Sender,BE-G015,Backend,TBD,TBD,Pending Analysis,0,TBD,TBD — Pending Stage 03 dependency analysis.
-BE-C038,Configuration Manager,BE-G016,Backend,TBD,TBD,Pending Analysis,0,TBD,TBD — Pending Stage 03 dependency analysis.
-BE-C039,Policy Resolver,BE-G016,Backend,TBD,TBD,Pending Analysis,0,TBD,TBD — Pending Stage 03 dependency analysis.
+BE-C038,Configuration Manager,BE-G016,Backend,02,02,Provisional — Pending Dependency Review,1,TBD (Configuration source binding),Provisional placement 02 as validated configuration provider for Policy Resolver (BE-C039) and Lifecycle Manager (BE-C051); subject to configuration source binding review.
+BE-C039,Policy Resolver,BE-G016,Backend,03,03,Provisional — Pending Dependency Review,1,DEP-001 (BE-C038); DEP-002 (BE-C064); DEP-003 (BE-C070),Provisional placement 03 after Configuration Manager (BE-C038=02); requires reconciliation once BE-C064 (Route Contract) and BE-C070 (Execution Policy Contract) are ordered.
 BE-C040,Request Registry,BE-G017,Backend,TBD,TBD,Pending Analysis,0,TBD,TBD — Pending Stage 03 dependency analysis.
 BE-C041,Performance Monitor,BE-G018,Backend,TBD,TBD,Pending Analysis,0,TBD,TBD — Pending Stage 03 dependency analysis.
 BE-C042,Adaptive Controller,BE-G018,Backend,TBD,TBD,Pending Analysis,0,TBD,TBD — Pending Stage 03 dependency analysis.

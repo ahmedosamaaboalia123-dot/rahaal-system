@@ -14,7 +14,7 @@ BE-G012,Error Handling,Backend,TBD,TBD,Pending Analysis,0,TBD,TBD — Pending St
 BE-G013,Response Preparation,Backend,TBD,TBD,Pending Analysis,0,TBD,TBD — Pending Stage 03 dependency & cycle analysis.
 BE-G014,HTTP Status & Headers,Backend,TBD,TBD,Pending Analysis,0,TBD,TBD — Pending Stage 03 dependency & cycle analysis.
 BE-G015,Serialization & Delivery,Backend,TBD,TBD,Pending Analysis,0,TBD,TBD — Pending Stage 03 dependency & cycle analysis.
-BE-G016,Configuration & Policy,Backend,TBD,TBD,Pending Analysis,0,TBD,TBD — Pending Stage 03 dependency & cycle analysis.
+BE-G016,Configuration & Policy,Backend,02,02,Provisional — Pending Dependency Review,1,DEP-002 (BE-C064); DEP-003 (BE-C070); TBD (Configuration source binding),"Provisional start phase 02 spanning 02–03 (BE-C038=02, BE-C039=03). Completion of BE-C039 requires reconciliation with Route Contract (BE-C064), Execution Policy Contract (BE-C070), and configuration source binding."
 BE-G017,Request Registry,Backend,TBD,TBD,Pending Analysis,0,TBD,TBD — Pending Stage 03 dependency & cycle analysis.
 BE-G018,Performance & Adaptation,Backend,TBD,TBD,Pending Analysis,0,TBD,TBD — Pending Stage 03 dependency & cycle analysis.
 BE-G019,Logging & Tracing,Backend,TBD,TBD,Pending Analysis,0,TBD,TBD — Pending Stage 03 dependency & cycle analysis.
