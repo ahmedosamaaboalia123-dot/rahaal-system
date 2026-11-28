@@ -37,7 +37,7 @@ BE-C035,Response Serializer,BE-G015,Backend,TBD,TBD,Pending Analysis,0,TBD,TBD �
 BE-C036,Compression Manager,BE-G015,Backend,TBD,TBD,Pending Analysis,0,TBD,TBD — Pending Stage 03 dependency analysis.
 BE-C037,Response Sender,BE-G015,Backend,TBD,TBD,Pending Analysis,0,TBD,TBD — Pending Stage 03 dependency analysis.
 BE-C038,Configuration Manager,BE-G016,Backend,02,02,Provisional — Pending Dependency Review,1,TBD (Configuration source binding),Provisional placement 02 as validated configuration provider for Policy Resolver (BE-C039) and Lifecycle Manager (BE-C051); subject to configuration source binding review.
-BE-C039,Policy Resolver,BE-G016,Backend,03,03,Provisional — Pending Dependency Review,1,DEP-001 (BE-C038); DEP-002 (BE-C064); DEP-003 (BE-C070),Provisional placement 03 after Configuration Manager (BE-C038=02); requires reconciliation once BE-C064 (Route Contract) and BE-C070 (Execution Policy Contract) are ordered.
+BE-C039,Policy Resolver,BE-G016,Backend,03,03,Provisional — Pending Contract Dependency Reconciliation,2,DEP-001 (BE-C038); DEP-002 (BE-C064); DEP-003 (BE-C070); DEP-010 (BE-C070); DEP-011 (BE-C072),"Retained provisional placement 03 from TASK 002 after BE-C038=02; TASK 003 confirmed contract chain BE-C039->BE-C064->BE-C070/BE-C072, so 03 cannot be finalized before contract group reconciliation."
 BE-C040,Request Registry,BE-G017,Backend,TBD,TBD,Pending Analysis,0,TBD,TBD — Pending Stage 03 dependency analysis.
 BE-C041,Performance Monitor,BE-G018,Backend,TBD,TBD,Pending Analysis,0,TBD,TBD — Pending Stage 03 dependency analysis.
 BE-C042,Adaptive Controller,BE-G018,Backend,TBD,TBD,Pending Analysis,0,TBD,TBD — Pending Stage 03 dependency analysis.
@@ -61,9 +61,9 @@ BE-C059,Runtime Store,BE-G027,Backend,TBD,TBD,Pending Analysis,0,TBD,TBD — Pen
 BE-C060,Express Adapter,BE-G028,Backend,TBD,TBD,Pending Analysis,0,TBD,TBD — Pending Stage 03 dependency analysis.
 BE-C061,Request Mapper,BE-G028,Backend,TBD,TBD,Pending Analysis,0,TBD,TBD — Pending Stage 03 dependency analysis.
 BE-C062,Response Mapper,BE-G028,Backend,TBD,TBD,Pending Analysis,0,TBD,TBD — Pending Stage 03 dependency analysis.
-BE-C063,Gateway Contract,BE-G029,Backend,TBD,TBD,Pending Analysis,0,TBD,TBD — Pending Stage 03 dependency analysis.
-BE-C064,Route Contract,BE-G029,Backend,TBD,TBD,Pending Analysis,0,TBD,TBD — Pending Stage 03 dependency analysis.
-BE-C073,GatewayStatus,BE-G029,Backend,TBD,TBD,Pending Analysis,0,TBD,Unresolved in architecture — pending decision.
+BE-C063,Gateway Contract,BE-G029,Backend,TBD,TBD,Pending Contract Dependency Reconciliation,0,DEP-006 (BE-C064); DEP-007 (BE-C065); DEP-008 (BE-C071); DEP-009 (BE-C073); BE-PD-01,"Finalization depends on Route Contract (BE-C064), Request Contract (BE-C065), Transport Contract / SendResponse (BE-C071), and GatewayStatus (BE-C073); final DO/IO deferred to unified contract reconciliation."
+BE-C064,Route Contract,BE-G029,Backend,TBD,TBD,Pending Contract Dependency Reconciliation,0,DEP-010 (BE-C070); DEP-011 (BE-C072); BE-PD-01,"Finalization depends on Execution Policy Contract (BE-C070) and ExecutionContext (BE-C072); must stabilize sufficiently before BE-C063 and functional consumers (BE-C039, BE-C025, BE-C026, BE-C069, BE-C019)."
+BE-C073,GatewayStatus,BE-G029,Backend,TBD,TBD,Pending Contract Dependency Reconciliation,0,BE-PD-01 (Unresolved GatewayStatus Definition Decision),"TBD — Pending GatewayStatus Definition Decision. Must be defined sufficiently before finalizing GatewayContract.getStatus(), without requiring full LifecycleManager implementation first."
 BE-C065,Request Contract,BE-G030,Backend,TBD,TBD,Pending Analysis,0,TBD,TBD — Pending Stage 03 dependency analysis.
 BE-C066,Response Contract,BE-G030,Backend,TBD,TBD,Pending Analysis,0,TBD,TBD — Pending Stage 03 dependency analysis.
 BE-C067,Error Contract,BE-G030,Backend,TBD,TBD,Pending Analysis,0,TBD,TBD — Pending Stage 03 dependency analysis.
