@@ -1,0 +1,142 @@
+Group_ID,Group_Name,Side,Design_Order,Implementation_Order,Order_Status,Order_Revision,Blocking_Dependency_References,Order_Rationale
+BE-G001,Application Core,Backend,TBD,TBD,Pending Analysis,0,TBD,TBD — Pending Stage 03 dependency & cycle analysis.
+BE-G002,Module Registration & Capabilities,Backend,TBD,TBD,Pending Analysis,0,TBD,TBD — Pending Stage 03 dependency & cycle analysis.
+BE-G003,Dependency Resolution,Backend,TBD,TBD,Pending Analysis,0,TBD,TBD — Pending Stage 03 dependency & cycle analysis.
+BE-G004,Availability & Module Coordination,Backend,TBD,TBD,Pending Analysis,0,TBD,TBD — Pending Stage 03 dependency & cycle analysis.
+BE-G005,Request Reception & Identification,Backend,TBD,TBD,Pending Analysis,0,TBD,TBD — Pending Stage 03 dependency & cycle analysis.
+BE-G006,Parsing & Validation,Backend,TBD,TBD,Pending Analysis,0,TBD,TBD — Pending Stage 03 dependency & cycle analysis.
+BE-G007,Security & Access,Backend,TBD,TBD,Pending Analysis,0,TBD,TBD — Pending Stage 03 dependency & cycle analysis.
+BE-G008,Rate Limiting,Backend,TBD,TBD,Pending Analysis,0,TBD,TBD — Pending Stage 03 dependency & cycle analysis.
+BE-G009,Execution Admission,Backend,TBD,TBD,Pending Analysis,0,TBD,TBD — Pending Stage 03 dependency & cycle analysis.
+BE-G010,Routing & Dispatch,Backend,TBD,TBD,Pending Analysis,0,TBD,TBD — Pending Stage 03 dependency & cycle analysis.
+BE-G011,Response Reception & Validation,Backend,TBD,TBD,Pending Analysis,0,TBD,TBD — Pending Stage 03 dependency & cycle analysis.
+BE-G012,Error Handling,Backend,TBD,TBD,Pending Analysis,0,TBD,TBD — Pending Stage 03 dependency & cycle analysis.
+BE-G013,Response Preparation,Backend,TBD,TBD,Pending Analysis,0,TBD,TBD — Pending Stage 03 dependency & cycle analysis.
+BE-G014,HTTP Status & Headers,Backend,TBD,TBD,Pending Analysis,0,TBD,TBD — Pending Stage 03 dependency & cycle analysis.
+BE-G015,Serialization & Delivery,Backend,TBD,TBD,Pending Analysis,0,TBD,TBD — Pending Stage 03 dependency & cycle analysis.
+BE-G016,Configuration & Policy,Backend,TBD,TBD,Pending Analysis,0,TBD,TBD — Pending Stage 03 dependency & cycle analysis.
+BE-G017,Request Registry,Backend,TBD,TBD,Pending Analysis,0,TBD,TBD — Pending Stage 03 dependency & cycle analysis.
+BE-G018,Performance & Adaptation,Backend,TBD,TBD,Pending Analysis,0,TBD,TBD — Pending Stage 03 dependency & cycle analysis.
+BE-G019,Logging & Tracing,Backend,TBD,TBD,Pending Analysis,0,TBD,TBD — Pending Stage 03 dependency & cycle analysis.
+BE-G020,Timeout & Cancellation,Backend,TBD,TBD,Pending Analysis,0,TBD,TBD — Pending Stage 03 dependency & cycle analysis.
+BE-G021,Circuit Breaker,Backend,TBD,TBD,Pending Analysis,0,TBD,TBD — Pending Stage 03 dependency & cycle analysis.
+BE-G022,Idempotency,Backend,TBD,TBD,Pending Analysis,0,TBD,TBD — Pending Stage 03 dependency & cycle analysis.
+BE-G023,Health & Resources,Backend,TBD,TBD,Pending Analysis,0,TBD,TBD — Pending Stage 03 dependency & cycle analysis.
+BE-G024,Gateway Lifecycle & Composition,Backend,TBD,TBD,Pending Analysis,0,TBD,TBD — Pending Stage 03 dependency & cycle analysis.
+BE-G025,Request & Response Orchestration,Backend,TBD,TBD,Pending Analysis,0,TBD,TBD — Pending Stage 03 dependency & cycle analysis.
+BE-G026,Completion Coordination,Backend,TBD,TBD,Pending Analysis,0,TBD,TBD — Pending Stage 03 dependency & cycle analysis.
+BE-G027,Runtime & Store,Backend,TBD,TBD,Pending Analysis,0,TBD,TBD — Pending Stage 03 dependency & cycle analysis.
+BE-G028,HTTP Transport,Backend,TBD,TBD,Pending Analysis,0,TBD,TBD — Pending Stage 03 dependency & cycle analysis.
+BE-G029,Gateway & Route Contracts,Backend,TBD,TBD,Pending Analysis,0,TBD,TBD — Pending Stage 03 dependency & cycle analysis.
+BE-G030,Request & Response Contracts,Backend,TBD,TBD,Pending Analysis,0,TBD,TBD — Pending Stage 03 dependency & cycle analysis.
+BE-G031,Security Contracts,Backend,TBD,TBD,Pending Analysis,0,TBD,TBD — Pending Stage 03 dependency & cycle analysis.
+BE-G032,Policy & Transport Contracts,Backend,TBD,TBD,Pending Analysis,0,TBD,TBD — Pending Stage 03 dependency & cycle analysis.
+BE-G033,Database Connections & Queries,Backend,TBD,TBD,Pending Analysis,0,TBD,TBD — Pending Stage 03 dependency & cycle analysis.
+BE-G034,Database Transactions,Backend,TBD,TBD,Pending Analysis,0,TBD,TBD — Pending Stage 03 dependency & cycle analysis.
+BE-G035,Database Lifecycle & Migrations,Backend,TBD,TBD,Pending Analysis,0,TBD,TBD — Pending Stage 03 dependency & cycle analysis.
+BE-G036,Module API & Operations,Backend,TBD,TBD,Pending Analysis,0,TBD,TBD — Pending Stage 03 dependency & cycle analysis.
+BE-G037,Module Business Layer,Backend,TBD,TBD,Pending Analysis,0,TBD,TBD — Pending Stage 03 dependency & cycle analysis.
+BE-G038,Module Persistence,Backend,TBD,TBD,Pending Analysis,0,TBD,TBD — Pending Stage 03 dependency & cycle analysis.
+BE-G039,Module Integration Boundary,Backend,TBD,TBD,Pending Analysis,0,TBD,TBD — Pending Stage 03 dependency & cycle analysis.
+BE-G040,Module Dependency Definitions,Backend,TBD,TBD,Pending Analysis,0,TBD,TBD — Pending Stage 03 dependency & cycle analysis.
+BE-G041,Module Availability State,Backend,TBD,TBD,Pending Analysis,0,TBD,TBD — Pending Stage 03 dependency & cycle analysis.
+BE-G042,Module Configuration & Definition,Backend,TBD,TBD,Pending Analysis,0,TBD,TBD — Pending Stage 03 dependency & cycle analysis.
+BE-G043,Shared Resources,Backend,01,01,Provisional — Pending Review,1,TBD — No Established Blocking Dependencies Yet,Shared Resources is an architectural foundation that can be consumed by upper backend layers; initial placement is provisional and subject to dependency review. Progressive development applies.
+BE-G044,Availability & Capabilities Contracts,Backend,TBD,TBD,Pending Analysis,0,TBD,TBD — Pending Stage 03 dependency & cycle analysis.
+BE-G045,Durable / Operational Store Contracts,Backend,TBD,TBD,Pending Analysis,0,TBD,TBD — Pending Stage 03 dependency & cycle analysis.
+BE-G046,Security Providers,Backend,TBD,TBD,Pending Analysis,0,TBD,TBD — Pending Stage 03 dependency & cycle analysis.
+BE-G047,Deployment & Test Architecture,Backend,TBD,TBD,Pending Analysis,0,TBD,TBD — Pending Stage 03 dependency & cycle analysis.
+BE-G048,Distributed Contracts & Versioning,Backend,TBD,TBD,Pending Analysis,0,TBD,Future Evolution — outside active V1 execution scope; ordering deferred.
+BE-G049,Distributed Context & Events,Backend,TBD,TBD,Pending Analysis,0,TBD,Future Evolution — outside active V1 execution scope; ordering deferred.
+BE-G050,Distributed Failure & Testing,Backend,TBD,TBD,Pending Analysis,0,TBD,Future Evolution — outside active V1 execution scope; ordering deferred.
+FE-G001,Application Entry & Configuration,Frontend,TBD,TBD,Pending Analysis,0,TBD,TBD — Pending Stage 03 dependency & cycle analysis.
+FE-G002,Routing & Application Composition,Frontend,TBD,TBD,Pending Analysis,0,TBD,TBD — Pending Stage 03 dependency & cycle analysis.
+FE-G003,Application Shell,Frontend,TBD,TBD,Pending Analysis,0,TBD,TBD — Pending Stage 03 dependency & cycle analysis.
+FE-G004,Module Registration & Capabilities,Frontend,TBD,TBD,Pending Analysis,0,TBD,TBD — Pending Stage 03 dependency & cycle analysis.
+FE-G005,Dependency Resolution,Frontend,TBD,TBD,Pending Analysis,0,TBD,TBD — Pending Stage 03 dependency & cycle analysis.
+FE-G006,Availability & Module Coordination,Frontend,TBD,TBD,Pending Analysis,0,TBD,TBD — Pending Stage 03 dependency & cycle analysis.
+FE-G007,"Authentication, Authorization & Session",Frontend,TBD,TBD,Pending Analysis,0,TBD,TBD — Pending Stage 03 dependency & cycle analysis.
+FE-G008,Core Application Services,Frontend,TBD,TBD,Pending Analysis,0,TBD,TBD — Pending Stage 03 dependency & cycle analysis.
+FE-G009,Request Preparation,Frontend,TBD,TBD,Pending Analysis,0,TBD,TBD — Pending Stage 03 dependency & cycle analysis.
+FE-G010,Request Execution Capacity,Frontend,TBD,TBD,Pending Analysis,0,TBD,TBD — Pending Stage 03 dependency & cycle analysis.
+FE-G011,HTTP Client,Frontend,TBD,TBD,Pending Analysis,0,TBD,TBD — Pending Stage 03 dependency & cycle analysis.
+FE-G012,Priority & Rate Limiting,Frontend,TBD,TBD,Pending Analysis,0,TBD,TBD — Pending Stage 03 dependency & cycle analysis.
+FE-G013,Deduplication,Frontend,TBD,TBD,Pending Analysis,0,TBD,TBD — Pending Stage 03 dependency & cycle analysis.
+FE-G014,Response Reception & Validation,Frontend,TBD,TBD,Pending Analysis,0,TBD,TBD — Pending Stage 03 dependency & cycle analysis.
+FE-G015,Response Errors & Processing,Frontend,TBD,TBD,Pending Analysis,0,TBD,TBD — Pending Stage 03 dependency & cycle analysis.
+FE-G016,Gateway Configuration & Registry,Frontend,TBD,TBD,Pending Analysis,0,TBD,TBD — Pending Stage 03 dependency & cycle analysis.
+FE-G017,Performance & Adaptation,Frontend,TBD,TBD,Pending Analysis,0,TBD,TBD — Pending Stage 03 dependency & cycle analysis.
+FE-G018,Retry & Circuit Breaker,Frontend,TBD,TBD,Pending Analysis,0,TBD,TBD — Pending Stage 03 dependency & cycle analysis.
+FE-G019,Cancellation & Timeout,Frontend,TBD,TBD,Pending Analysis,0,TBD,TBD — Pending Stage 03 dependency & cycle analysis.
+FE-G020,Token Management,Frontend,TBD,TBD,Pending Analysis,0,TBD,TBD — Pending Stage 03 dependency & cycle analysis.
+FE-G021,Logging & Network State,Frontend,TBD,TBD,Pending Analysis,0,TBD,TBD — Pending Stage 03 dependency & cycle analysis.
+FE-G022,Gateway Lifecycle & Composition,Frontend,TBD,TBD,Pending Analysis,0,TBD,TBD — Pending Stage 03 dependency & cycle analysis.
+FE-G023,Gateway Orchestration,Frontend,TBD,TBD,Pending Analysis,0,TBD,TBD — Pending Stage 03 dependency & cycle analysis.
+FE-G024,Request Pipeline,Frontend,TBD,TBD,Pending Analysis,0,TBD,TBD — Pending Stage 03 dependency & cycle analysis.
+FE-G025,Response Pipeline,Frontend,TBD,TBD,Pending Analysis,0,TBD,TBD — Pending Stage 03 dependency & cycle analysis.
+FE-G026,Gateway Public Interfaces,Frontend,TBD,TBD,Pending Analysis,0,TBD,TBD — Pending Stage 03 dependency & cycle analysis.
+FE-G027,Request Data Contracts,Frontend,TBD,TBD,Pending Analysis,0,TBD,TBD — Pending Stage 03 dependency & cycle analysis.
+FE-G028,Execution & Deduplication Data,Frontend,TBD,TBD,Pending Analysis,0,TBD,TBD — Pending Stage 03 dependency & cycle analysis.
+FE-G029,Response Data Contracts,Frontend,TBD,TBD,Pending Analysis,0,TBD,TBD — Pending Stage 03 dependency & cycle analysis.
+FE-G030,Configuration & Registry Data,Frontend,TBD,TBD,Pending Analysis,0,TBD,TBD — Pending Stage 03 dependency & cycle analysis.
+FE-G031,Execution & Performance Data,Frontend,TBD,TBD,Pending Analysis,0,TBD,TBD — Pending Stage 03 dependency & cycle analysis.
+FE-G032,Reliability Data,Frontend,TBD,TBD,Pending Analysis,0,TBD,TBD — Pending Stage 03 dependency & cycle analysis.
+FE-G033,"Token, Logging & Rate Data",Frontend,TBD,TBD,Pending Analysis,0,TBD,TBD — Pending Stage 03 dependency & cycle analysis.
+FE-G034,Network & Error Data,Frontend,TBD,TBD,Pending Analysis,0,TBD,TBD — Pending Stage 03 dependency & cycle analysis.
+FE-G035,Storage Adapters,Frontend,TBD,TBD,Pending Analysis,0,TBD,TBD — Pending Stage 03 dependency & cycle analysis.
+FE-G036,Storage Management,Frontend,TBD,TBD,Pending Analysis,0,TBD,TBD — Pending Stage 03 dependency & cycle analysis.
+FE-G037,Realtime Connection & Adapters,Frontend,TBD,TBD,Pending Analysis,0,TBD,TBD — Pending Stage 03 dependency & cycle analysis.
+FE-G038,Realtime Subscriptions & Messages,Frontend,TBD,TBD,Pending Analysis,0,TBD,TBD — Pending Stage 03 dependency & cycle analysis.
+FE-G039,Realtime Management & Configuration,Frontend,TBD,TBD,Pending Analysis,0,TBD,TBD — Pending Stage 03 dependency & cycle analysis.
+FE-G040,Brand & Visual Tokens,Frontend,TBD,TBD,Pending Analysis,0,TBD,TBD — Pending Stage 03 dependency & cycle analysis.
+FE-G041,Visual Effects & Imagery,Frontend,TBD,TBD,Pending Analysis,0,TBD,TBD — Pending Stage 03 dependency & cycle analysis.
+FE-G042,Layout & Interaction Tokens,Frontend,TBD,TBD,Pending Analysis,0,TBD,TBD — Pending Stage 03 dependency & cycle analysis.
+FE-G043,Component & Theme Tokens,Frontend,TBD,TBD,Pending Analysis,0,TBD,TBD — Pending Stage 03 dependency & cycle analysis.
+FE-G044,Identifier Runtime,Frontend,TBD,TBD,Pending Analysis,0,TBD,TBD — Pending Stage 03 dependency & cycle analysis.
+FE-G045,Foundation Configuration & Tokens,Frontend,TBD,TBD,Pending Analysis,0,TBD,TBD — Pending Stage 03 dependency & cycle analysis.
+FE-G046,Foundation Styling & Responsiveness,Frontend,TBD,TBD,Pending Analysis,0,TBD,TBD — Pending Stage 03 dependency & cycle analysis.
+FE-G047,Foundation State & Composition,Frontend,TBD,TBD,Pending Analysis,0,TBD,TBD — Pending Stage 03 dependency & cycle analysis.
+FE-G048,Foundation Primitives & Utilities,Frontend,TBD,TBD,Pending Analysis,0,TBD,TBD — Pending Stage 03 dependency & cycle analysis.
+FE-G049,Foundation Accessibility & Availability,Frontend,TBD,TBD,Pending Analysis,0,TBD,TBD — Pending Stage 03 dependency & cycle analysis.
+FE-G050,Form & Input,Frontend,TBD,TBD,Pending Analysis,0,TBD,TBD — Pending Stage 03 dependency & cycle analysis.
+FE-G051,Table,Frontend,TBD,TBD,Pending Analysis,0,TBD,TBD — Pending Stage 03 dependency & cycle analysis.
+FE-G052,Card & Display,Frontend,TBD,TBD,Pending Analysis,0,TBD,TBD — Pending Stage 03 dependency & cycle analysis.
+FE-G053,Popup & Button,Frontend,TBD,TBD,Pending Analysis,0,TBD,TBD — Pending Stage 03 dependency & cycle analysis.
+FE-G054,Layout & Page,Frontend,TBD,TBD,Pending Analysis,0,TBD,TBD — Pending Stage 03 dependency & cycle analysis.
+FE-G055,Navigation & Search,Frontend,TBD,TBD,Pending Analysis,0,TBD,TBD — Pending Stage 03 dependency & cycle analysis.
+FE-G056,Notification & Feedback,Frontend,TBD,TBD,Pending Analysis,0,TBD,TBD — Pending Stage 03 dependency & cycle analysis.
+FE-G057,Chart & Dashboard,Frontend,TBD,TBD,Pending Analysis,0,TBD,TBD — Pending Stage 03 dependency & cycle analysis.
+FE-G058,Filter & DataView,Frontend,TBD,TBD,Pending Analysis,0,TBD,TBD — Pending Stage 03 dependency & cycle analysis.
+FE-G059,File & Editor,Frontend,TBD,TBD,Pending Analysis,0,TBD,TBD — Pending Stage 03 dependency & cycle analysis.
+FE-G060,Calendar & Scheduler,Frontend,TBD,TBD,Pending Analysis,0,TBD,TBD — Pending Stage 03 dependency & cycle analysis.
+FE-G061,Map,Frontend,TBD,TBD,Pending Analysis,0,TBD,TBD — Pending Stage 03 dependency & cycle analysis.
+FE-G062,Board & Timeline,Frontend,TBD,TBD,Pending Analysis,0,TBD,TBD — Pending Stage 03 dependency & cycle analysis.
+FE-G063,Tree & List,Frontend,TBD,TBD,Pending Analysis,0,TBD,TBD — Pending Stage 03 dependency & cycle analysis.
+FE-G064,Shell UI Components,Frontend,TBD,TBD,Pending Analysis,0,TBD,TBD — Pending Stage 03 dependency & cycle analysis.
+FE-G065,Stepper,Frontend,TBD,TBD,Pending Analysis,0,TBD,TBD — Pending Stage 03 dependency & cycle analysis.
+FE-G066,Gantt,Frontend,TBD,TBD,Pending Analysis,0,TBD,TBD — Pending Stage 03 dependency & cycle analysis.
+FE-G067,Spreadsheet,Frontend,TBD,TBD,Pending Analysis,0,TBD,TBD — Pending Stage 03 dependency & cycle analysis.
+FE-G068,Diagram,Frontend,TBD,TBD,Pending Analysis,0,TBD,TBD — Pending Stage 03 dependency & cycle analysis.
+FE-G069,Timing & State Hooks,Frontend,TBD,TBD,Pending Analysis,0,TBD,TBD — Pending Stage 03 dependency & cycle analysis.
+FE-G070,Browser & Responsive Hooks,Frontend,TBD,TBD,Pending Analysis,0,TBD,TBD — Pending Stage 03 dependency & cycle analysis.
+FE-G071,Date & Numeric Utilities,Frontend,TBD,TBD,Pending Analysis,0,TBD,TBD — Pending Stage 03 dependency & cycle analysis.
+FE-G072,Collection & String Utilities,Frontend,TBD,TBD,Pending Analysis,0,TBD,TBD — Pending Stage 03 dependency & cycle analysis.
+FE-G073,Validation & Formatting Utilities,Frontend,TBD,TBD,Pending Analysis,0,TBD,TBD — Pending Stage 03 dependency & cycle analysis.
+FE-G074,Shared Types,Frontend,TBD,TBD,Pending Analysis,0,TBD,TBD — Pending Stage 03 dependency & cycle analysis.
+FE-G075,Shared Contracts,Frontend,TBD,TBD,Pending Analysis,0,TBD,TBD — Pending Stage 03 dependency & cycle analysis.
+FE-G076,Shared Constants,Frontend,TBD,TBD,Pending Analysis,0,TBD,TBD — Pending Stage 03 dependency & cycle analysis.
+FE-G077,Shared Styles,Frontend,TBD,TBD,Pending Analysis,0,TBD,TBD — Pending Stage 03 dependency & cycle analysis.
+FE-G078,Shared Assets,Frontend,TBD,TBD,Pending Analysis,0,TBD,TBD — Pending Stage 03 dependency & cycle analysis.
+FE-G079,Module Presentation,Frontend,TBD,TBD,Pending Analysis,0,TBD,TBD — Pending Stage 03 dependency & cycle analysis.
+FE-G080,Module Operations,Frontend,TBD,TBD,Pending Analysis,0,TBD,TBD — Pending Stage 03 dependency & cycle analysis.
+FE-G081,Module Business Layer,Frontend,TBD,TBD,Pending Analysis,0,TBD,TBD — Pending Stage 03 dependency & cycle analysis.
+FE-G082,Module Data Gateway,Frontend,TBD,TBD,Pending Analysis,0,TBD,TBD — Pending Stage 03 dependency & cycle analysis.
+FE-G083,Module Integration Boundary,Frontend,TBD,TBD,Pending Analysis,0,TBD,TBD — Pending Stage 03 dependency & cycle analysis.
+FE-G084,Module Dependency Definitions,Frontend,TBD,TBD,Pending Analysis,0,TBD,TBD — Pending Stage 03 dependency & cycle analysis.
+FE-G085,Module Availability State,Frontend,TBD,TBD,Pending Analysis,0,TBD,TBD — Pending Stage 03 dependency & cycle analysis.
+FE-G086,Module Definition & Public Interface,Frontend,TBD,TBD,Pending Analysis,0,TBD,TBD — Pending Stage 03 dependency & cycle analysis.
+FE-G087,Module Configuration,Frontend,TBD,TBD,Pending Analysis,0,TBD,TBD — Pending Stage 03 dependency & cycle analysis.
+FE-G088,Module Generation & Templates,Frontend,TBD,TBD,Pending Analysis,0,TBD,TBD — Pending Stage 03 dependency & cycle analysis.
+FE-G089,Build & Testing,Frontend,TBD,TBD,Pending Analysis,0,TBD,TBD — Pending Stage 03 dependency & cycle analysis.
+FE-G090,Deferred V2,Frontend,TBD,TBD,Pending Analysis,0,TBD,Deferred to V2 — outside active V1 execution scope; ordering deferred.
+FE-G091,Unresolved Admission Controller,Frontend,TBD,TBD,Pending Analysis,0,TBD,Unresolved standalone decision — pending project owner decision.

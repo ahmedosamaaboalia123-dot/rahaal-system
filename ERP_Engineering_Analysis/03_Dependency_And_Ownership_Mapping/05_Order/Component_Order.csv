@@ -1,0 +1,381 @@
+Component_ID,Component_Name,Group_ID,Side,Design_Order,Implementation_Order,Order_Status,Order_Revision,Blocking_Dependency_References,Order_Rationale
+BE-C001,main.ts,BE-G001,Backend,TBD,TBD,Pending Analysis,0,TBD,TBD — Pending Stage 03 dependency analysis.
+BE-C002,Application Bootstrap,BE-G001,Backend,TBD,TBD,Pending Analysis,0,TBD,TBD — Pending Stage 03 dependency analysis.
+BE-C003,Core Configuration,BE-G001,Backend,TBD,TBD,Pending Analysis,0,TBD,TBD — Pending Stage 03 dependency analysis.
+BE-C004,Module Registry,BE-G002,Backend,TBD,TBD,Pending Analysis,0,TBD,TBD — Pending Stage 03 dependency analysis.
+BE-C005,Module Registration,BE-G002,Backend,TBD,TBD,Pending Analysis,0,TBD,TBD — Pending Stage 03 dependency analysis.
+BE-C006,Capability Registry,BE-G002,Backend,TBD,TBD,Pending Analysis,0,TBD,TBD — Pending Stage 03 dependency analysis.
+BE-C007,Dependency Collector,BE-G003,Backend,TBD,TBD,Pending Analysis,0,TBD,TBD — Pending Stage 03 dependency analysis.
+BE-C008,Dependency Validator,BE-G003,Backend,TBD,TBD,Pending Analysis,0,TBD,TBD — Pending Stage 03 dependency analysis.
+BE-C009,Dependency Resolver,BE-G003,Backend,TBD,TBD,Pending Analysis,0,TBD,TBD — Pending Stage 03 dependency analysis.
+BE-C010,Availability Manager,BE-G004,Backend,TBD,TBD,Pending Analysis,0,TBD,TBD — Pending Stage 03 dependency analysis.
+BE-C011,Availability Distributor,BE-G004,Backend,TBD,TBD,Pending Analysis,0,TBD,TBD — Pending Stage 03 dependency analysis.
+BE-C012,Module Manager,BE-G004,Backend,TBD,TBD,Pending Analysis,0,TBD,TBD — Pending Stage 03 dependency analysis.
+BE-C013,Request Receiver,BE-G005,Backend,TBD,TBD,Pending Analysis,0,TBD,TBD — Pending Stage 03 dependency analysis.
+BE-C014,Request Identifier,BE-G005,Backend,TBD,TBD,Pending Analysis,0,TBD,TBD — Pending Stage 03 dependency analysis.
+BE-C015,Request Parser,BE-G006,Backend,TBD,TBD,Pending Analysis,0,TBD,TBD — Pending Stage 03 dependency analysis.
+BE-C016,Request Validator,BE-G006,Backend,TBD,TBD,Pending Analysis,0,TBD,TBD — Pending Stage 03 dependency analysis.
+BE-C017,Security Manager,BE-G007,Backend,TBD,TBD,Pending Analysis,0,TBD,TBD — Pending Stage 03 dependency analysis.
+BE-C018,Authentication Manager,BE-G007,Backend,TBD,TBD,Pending Analysis,0,TBD,TBD — Pending Stage 03 dependency analysis.
+BE-C019,Authorization Manager,BE-G007,Backend,TBD,TBD,Pending Analysis,0,TBD,TBD — Pending Stage 03 dependency analysis.
+BE-C020,Rate Limiter,BE-G008,Backend,TBD,TBD,Pending Analysis,0,TBD,TBD — Pending Stage 03 dependency analysis.
+BE-C021,Concurrency Manager,BE-G009,Backend,TBD,TBD,Pending Analysis,0,TBD,TBD — Pending Stage 03 dependency analysis.
+BE-C022,Request Scheduler,BE-G009,Backend,TBD,TBD,Pending Analysis,0,TBD,TBD — Pending Stage 03 dependency analysis.
+BE-C023,Admission Controller,BE-G009,Backend,TBD,TBD,Pending Analysis,0,TBD,TBD — Pending Stage 03 dependency analysis.
+BE-C024,Context Manager,BE-G010,Backend,TBD,TBD,Pending Analysis,0,TBD,TBD — Pending Stage 03 dependency analysis.
+BE-C025,Request Router,BE-G010,Backend,TBD,TBD,Pending Analysis,0,TBD,TBD — Pending Stage 03 dependency analysis.
+BE-C026,Request Dispatcher,BE-G010,Backend,TBD,TBD,Pending Analysis,0,TBD,TBD — Pending Stage 03 dependency analysis.
+BE-C027,Response Receiver,BE-G011,Backend,TBD,TBD,Pending Analysis,0,TBD,TBD — Pending Stage 03 dependency analysis.
+BE-C028,Response Validator,BE-G011,Backend,TBD,TBD,Pending Analysis,0,TBD,TBD — Pending Stage 03 dependency analysis.
+BE-C029,Error Handler,BE-G012,Backend,TBD,TBD,Pending Analysis,0,TBD,TBD — Pending Stage 03 dependency analysis.
+BE-C030,Response Processor,BE-G013,Backend,TBD,TBD,Pending Analysis,0,TBD,TBD — Pending Stage 03 dependency analysis.
+BE-C031,Response Sanitizer,BE-G013,Backend,TBD,TBD,Pending Analysis,0,TBD,TBD — Pending Stage 03 dependency analysis.
+BE-C032,Response Formatter,BE-G013,Backend,TBD,TBD,Pending Analysis,0,TBD,TBD — Pending Stage 03 dependency analysis.
+BE-C033,Status Manager,BE-G014,Backend,TBD,TBD,Pending Analysis,0,TBD,TBD — Pending Stage 03 dependency analysis.
+BE-C034,Headers Manager,BE-G014,Backend,TBD,TBD,Pending Analysis,0,TBD,TBD — Pending Stage 03 dependency analysis.
+BE-C035,Response Serializer,BE-G015,Backend,TBD,TBD,Pending Analysis,0,TBD,TBD — Pending Stage 03 dependency analysis.
+BE-C036,Compression Manager,BE-G015,Backend,TBD,TBD,Pending Analysis,0,TBD,TBD — Pending Stage 03 dependency analysis.
+BE-C037,Response Sender,BE-G015,Backend,TBD,TBD,Pending Analysis,0,TBD,TBD — Pending Stage 03 dependency analysis.
+BE-C038,Configuration Manager,BE-G016,Backend,TBD,TBD,Pending Analysis,0,TBD,TBD — Pending Stage 03 dependency analysis.
+BE-C039,Policy Resolver,BE-G016,Backend,TBD,TBD,Pending Analysis,0,TBD,TBD — Pending Stage 03 dependency analysis.
+BE-C040,Request Registry,BE-G017,Backend,TBD,TBD,Pending Analysis,0,TBD,TBD — Pending Stage 03 dependency analysis.
+BE-C041,Performance Monitor,BE-G018,Backend,TBD,TBD,Pending Analysis,0,TBD,TBD — Pending Stage 03 dependency analysis.
+BE-C042,Adaptive Controller,BE-G018,Backend,TBD,TBD,Pending Analysis,0,TBD,TBD — Pending Stage 03 dependency analysis.
+BE-C043,Logging Manager,BE-G019,Backend,TBD,TBD,Pending Analysis,0,TBD,TBD — Pending Stage 03 dependency analysis.
+BE-C049,Tracing Manager,BE-G019,Backend,TBD,TBD,Pending Analysis,0,TBD,TBD — Pending Stage 03 dependency analysis.
+BE-C044,Timeout Manager,BE-G020,Backend,TBD,TBD,Pending Analysis,0,TBD,TBD — Pending Stage 03 dependency analysis.
+BE-C045,Cancellation Manager,BE-G020,Backend,TBD,TBD,Pending Analysis,0,TBD,TBD — Pending Stage 03 dependency analysis.
+BE-C046,Circuit Breaker,BE-G021,Backend,TBD,TBD,Pending Analysis,0,TBD,TBD — Pending Stage 03 dependency analysis.
+BE-C047,Idempotency Manager,BE-G022,Backend,TBD,TBD,Pending Analysis,0,TBD,TBD — Pending Stage 03 dependency analysis.
+BE-C048,Health Monitor,BE-G023,Backend,TBD,TBD,Pending Analysis,0,TBD,TBD — Pending Stage 03 dependency analysis.
+BE-C050,Resource Manager,BE-G023,Backend,TBD,TBD,Pending Analysis,0,TBD,TBD — Pending Stage 03 dependency analysis.
+BE-C051,Lifecycle Manager (physical Core),BE-G024,Backend,TBD,TBD,Pending Analysis,0,TBD,TBD — Pending Stage 03 dependency analysis.
+BE-C052,Gateway,BE-G024,Backend,TBD,TBD,Pending Analysis,0,TBD,TBD — Pending Stage 03 dependency analysis.
+BE-C053,Gateway Factory,BE-G024,Backend,TBD,TBD,Pending Analysis,0,TBD,TBD — Pending Stage 03 dependency analysis.
+BE-C054,Gateway Bootstrap,BE-G024,Backend,TBD,TBD,Pending Analysis,0,TBD,TBD — Pending Stage 03 dependency analysis.
+BE-C055,Request Orchestrator,BE-G025,Backend,TBD,TBD,Pending Analysis,0,TBD,TBD — Pending Stage 03 dependency analysis.
+BE-C056,Response Orchestrator,BE-G025,Backend,TBD,TBD,Pending Analysis,0,TBD,TBD — Pending Stage 03 dependency analysis.
+BE-C057,Completion Coordinator,BE-G026,Backend,TBD,TBD,Pending Analysis,0,TBD,TBD — Pending Stage 03 dependency analysis.
+BE-C058,Request Runtime / createRuntime,BE-G027,Backend,TBD,TBD,Pending Analysis,0,TBD,TBD — Pending Stage 03 dependency analysis.
+BE-C059,Runtime Store,BE-G027,Backend,TBD,TBD,Pending Analysis,0,TBD,TBD — Pending Stage 03 dependency analysis.
+BE-C060,Express Adapter,BE-G028,Backend,TBD,TBD,Pending Analysis,0,TBD,TBD — Pending Stage 03 dependency analysis.
+BE-C061,Request Mapper,BE-G028,Backend,TBD,TBD,Pending Analysis,0,TBD,TBD — Pending Stage 03 dependency analysis.
+BE-C062,Response Mapper,BE-G028,Backend,TBD,TBD,Pending Analysis,0,TBD,TBD — Pending Stage 03 dependency analysis.
+BE-C063,Gateway Contract,BE-G029,Backend,TBD,TBD,Pending Analysis,0,TBD,TBD — Pending Stage 03 dependency analysis.
+BE-C064,Route Contract,BE-G029,Backend,TBD,TBD,Pending Analysis,0,TBD,TBD — Pending Stage 03 dependency analysis.
+BE-C073,GatewayStatus,BE-G029,Backend,TBD,TBD,Pending Analysis,0,TBD,Unresolved in architecture — pending decision.
+BE-C065,Request Contract,BE-G030,Backend,TBD,TBD,Pending Analysis,0,TBD,TBD — Pending Stage 03 dependency analysis.
+BE-C066,Response Contract,BE-G030,Backend,TBD,TBD,Pending Analysis,0,TBD,TBD — Pending Stage 03 dependency analysis.
+BE-C067,Error Contract,BE-G030,Backend,TBD,TBD,Pending Analysis,0,TBD,TBD — Pending Stage 03 dependency analysis.
+BE-C068,Authentication Contract,BE-G031,Backend,TBD,TBD,Pending Analysis,0,TBD,TBD — Pending Stage 03 dependency analysis.
+BE-C069,Authorization Contract,BE-G031,Backend,TBD,TBD,Pending Analysis,0,TBD,TBD — Pending Stage 03 dependency analysis.
+BE-C072,ExecutionContext,BE-G031,Backend,TBD,TBD,Pending Analysis,0,TBD,Unresolved in architecture — pending decision.
+BE-C070,Execution Policy Contract,BE-G032,Backend,TBD,TBD,Pending Analysis,0,TBD,TBD — Pending Stage 03 dependency analysis.
+BE-C071,Transport Contract,BE-G032,Backend,TBD,TBD,Pending Analysis,0,TBD,TBD — Pending Stage 03 dependency analysis.
+BE-C074,Connection Pools,BE-G033,Backend,TBD,TBD,Pending Analysis,0,TBD,TBD — Pending Stage 03 dependency analysis.
+BE-C075,Query Execution,BE-G033,Backend,TBD,TBD,Pending Analysis,0,TBD,TBD — Pending Stage 03 dependency analysis.
+BE-C076,Transaction Executor,BE-G034,Backend,TBD,TBD,Pending Analysis,0,TBD,TBD — Pending Stage 03 dependency analysis.
+BE-C077,Database Lifecycle,BE-G035,Backend,TBD,TBD,Pending Analysis,0,TBD,TBD — Pending Stage 03 dependency analysis.
+BE-C078,Database Health,BE-G035,Backend,TBD,TBD,Pending Analysis,0,TBD,TBD — Pending Stage 03 dependency analysis.
+BE-C079,Migration Runner (unresolved),BE-G035,Backend,TBD,TBD,Pending Analysis,0,TBD,Unresolved in architecture — pending decision.
+BE-C080,Module API / Handler,BE-G036,Backend,TBD,TBD,Pending Analysis,0,TBD,TBD — Pending Stage 03 dependency analysis.
+BE-C081,Features,BE-G036,Backend,TBD,TBD,Pending Analysis,0,TBD,TBD — Pending Stage 03 dependency analysis.
+BE-C082,Workflows,BE-G036,Backend,TBD,TBD,Pending Analysis,0,TBD,TBD — Pending Stage 03 dependency analysis.
+BE-C083,Business Entities,BE-G037,Backend,TBD,TBD,Pending Analysis,0,TBD,TBD — Pending Stage 03 dependency analysis.
+BE-C084,Business Rules,BE-G037,Backend,TBD,TBD,Pending Analysis,0,TBD,TBD — Pending Stage 03 dependency analysis.
+BE-C085,Business Calculations,BE-G037,Backend,TBD,TBD,Pending Analysis,0,TBD,TBD — Pending Stage 03 dependency analysis.
+BE-C086,Business Functions,BE-G037,Backend,TBD,TBD,Pending Analysis,0,TBD,TBD — Pending Stage 03 dependency analysis.
+BE-C087,Business Types,BE-G037,Backend,TBD,TBD,Pending Analysis,0,TBD,TBD — Pending Stage 03 dependency analysis.
+BE-C088,Business Errors,BE-G037,Backend,TBD,TBD,Pending Analysis,0,TBD,TBD — Pending Stage 03 dependency analysis.
+BE-C089,Internal Functions,BE-G038,Backend,TBD,TBD,Pending Analysis,0,TBD,TBD — Pending Stage 03 dependency analysis.
+BE-C090,Repositories,BE-G038,Backend,TBD,TBD,Pending Analysis,0,TBD,TBD — Pending Stage 03 dependency analysis.
+BE-C091,Mappers,BE-G038,Backend,TBD,TBD,Pending Analysis,0,TBD,TBD — Pending Stage 03 dependency analysis.
+BE-C092,Migrations,BE-G038,Backend,TBD,TBD,Pending Analysis,0,TBD,TBD — Pending Stage 03 dependency analysis.
+BE-C093,Integration Imports,BE-G039,Backend,TBD,TBD,Pending Analysis,0,TBD,TBD — Pending Stage 03 dependency analysis.
+BE-C094,Integration Exports,BE-G039,Backend,TBD,TBD,Pending Analysis,0,TBD,TBD — Pending Stage 03 dependency analysis.
+BE-C095,Integration Contracts,BE-G039,Backend,TBD,TBD,Pending Analysis,0,TBD,TBD — Pending Stage 03 dependency analysis.
+BE-C096,Module Dependencies,BE-G040,Backend,TBD,TBD,Pending Analysis,0,TBD,TBD — Pending Stage 03 dependency analysis.
+BE-C097,Features Dependencies,BE-G040,Backend,TBD,TBD,Pending Analysis,0,TBD,TBD — Pending Stage 03 dependency analysis.
+BE-C098,Workflows Dependencies,BE-G040,Backend,TBD,TBD,Pending Analysis,0,TBD,TBD — Pending Stage 03 dependency analysis.
+BE-C099,API Dependencies,BE-G040,Backend,TBD,TBD,Pending Analysis,0,TBD,TBD — Pending Stage 03 dependency analysis.
+BE-C100,Availability Store,BE-G041,Backend,TBD,TBD,Pending Analysis,0,TBD,TBD — Pending Stage 03 dependency analysis.
+BE-C101,Availability Selectors,BE-G041,Backend,TBD,TBD,Pending Analysis,0,TBD,TBD — Pending Stage 03 dependency analysis.
+BE-C102,Module Config,BE-G042,Backend,TBD,TBD,Pending Analysis,0,TBD,TBD — Pending Stage 03 dependency analysis.
+BE-C103,Module Definition / module.ts,BE-G042,Backend,TBD,TBD,Pending Analysis,0,TBD,TBD — Pending Stage 03 dependency analysis.
+BE-C104,Public Interface / index.ts,BE-G042,Backend,TBD,TBD,Pending Analysis,0,TBD,TBD — Pending Stage 03 dependency analysis.
+BE-C105,Shared Types,BE-G043,Backend,TBD,TBD,Pending Analysis,0,TBD,TBD — Pending Stage 03 dependency analysis.
+BE-C106,Shared Contracts,BE-G043,Backend,TBD,TBD,Pending Analysis,0,TBD,TBD — Pending Stage 03 dependency analysis.
+BE-C107,Shared Utils,BE-G043,Backend,TBD,TBD,Pending Analysis,0,TBD,TBD — Pending Stage 03 dependency analysis.
+BE-C108,Availability Reader,BE-G044,Backend,TBD,TBD,Pending Analysis,0,TBD,TBD — Pending Stage 03 dependency analysis.
+BE-C109,Availability Snapshot,BE-G044,Backend,TBD,TBD,Pending Analysis,0,TBD,TBD — Pending Stage 03 dependency analysis.
+BE-C110,Capabilities API / GET /system/capabilities,BE-G044,Backend,TBD,TBD,Pending Analysis,0,TBD,TBD — Pending Stage 03 dependency analysis.
+BE-C111,RateLimitStore,BE-G045,Backend,TBD,TBD,Pending Analysis,0,TBD,TBD — Pending Stage 03 dependency analysis.
+BE-C112,IdempotencyStore,BE-G045,Backend,TBD,TBD,Pending Analysis,0,TBD,Unresolved in architecture — pending decision.
+BE-C113,Authentication Provider,BE-G046,Backend,TBD,TBD,Pending Analysis,0,TBD,Unresolved in architecture — pending decision.
+BE-C114,Authorization Provider,BE-G046,Backend,TBD,TBD,Pending Analysis,0,TBD,Unresolved in architecture — pending decision.
+BE-C115,Deployment Profiles,BE-G047,Backend,TBD,TBD,Pending Analysis,0,TBD,TBD — Pending Stage 03 dependency analysis.
+BE-C116,Test Architecture,BE-G047,Backend,TBD,TBD,Pending Analysis,0,TBD,TBD — Pending Stage 03 dependency analysis.
+BE-C117,Storage Contracts,BE-G048,Backend,TBD,TBD,Pending Analysis,0,TBD,Future Evolution — excluded from V1 execution order.
+BE-C118,Communication Contracts,BE-G048,Backend,TBD,TBD,Pending Analysis,0,TBD,Future Evolution — excluded from V1 execution order.
+BE-C119,Contract Versioning,BE-G048,Backend,TBD,TBD,Pending Analysis,0,TBD,Future Evolution — excluded from V1 execution order.
+BE-C120,Distributed Context,BE-G049,Backend,TBD,TBD,Pending Analysis,0,TBD,Future Evolution — excluded from V1 execution order.
+BE-C121,Domain Event Contracts,BE-G049,Backend,TBD,TBD,Pending Analysis,0,TBD,Future Evolution — excluded from V1 execution order.
+BE-C122,Instance Identity,BE-G049,Backend,TBD,TBD,Pending Analysis,0,TBD,Future Evolution — excluded from V1 execution order.
+BE-C123,Failure & Consistency Policies,BE-G050,Backend,TBD,TBD,Pending Analysis,0,TBD,Future Evolution — excluded from V1 execution order.
+BE-C124,Distributed Readiness Tests,BE-G050,Backend,TBD,TBD,Pending Analysis,0,TBD,Future Evolution — excluded from V1 execution order.
+FE-C001,main.jsx,FE-G001,Frontend,TBD,TBD,Pending Analysis,0,TBD,TBD — Pending Stage 03 dependency analysis.
+FE-C002,Bootstrap,FE-G001,Frontend,TBD,TBD,Pending Analysis,0,TBD,TBD — Pending Stage 03 dependency analysis.
+FE-C003,Core Configuration,FE-G001,Frontend,TBD,TBD,Pending Analysis,0,TBD,TBD — Pending Stage 03 dependency analysis.
+FE-C004,Routing,FE-G002,Frontend,TBD,TBD,Pending Analysis,0,TBD,TBD — Pending Stage 03 dependency analysis.
+FE-C005,Providers,FE-G002,Frontend,TBD,TBD,Pending Analysis,0,TBD,TBD — Pending Stage 03 dependency analysis.
+FE-C006,Application,FE-G002,Frontend,TBD,TBD,Pending Analysis,0,TBD,TBD — Pending Stage 03 dependency analysis.
+FE-C007,Lifecycle,FE-G002,Frontend,TBD,TBD,Pending Analysis,0,TBD,TBD — Pending Stage 03 dependency analysis.
+FE-C008,ApplicationShell,FE-G003,Frontend,TBD,TBD,Pending Analysis,0,TBD,TBD — Pending Stage 03 dependency analysis.
+FE-C009,Header Controller,FE-G003,Frontend,TBD,TBD,Pending Analysis,0,TBD,TBD — Pending Stage 03 dependency analysis.
+FE-C010,Sidebar Controller,FE-G003,Frontend,TBD,TBD,Pending Analysis,0,TBD,TBD — Pending Stage 03 dependency analysis.
+FE-C011,Main Content Controller,FE-G003,Frontend,TBD,TBD,Pending Analysis,0,TBD,TBD — Pending Stage 03 dependency analysis.
+FE-C012,Application Shell State,FE-G003,Frontend,TBD,TBD,Pending Analysis,0,TBD,TBD — Pending Stage 03 dependency analysis.
+FE-C013,Module Registry,FE-G004,Frontend,TBD,TBD,Pending Analysis,0,TBD,TBD — Pending Stage 03 dependency analysis.
+FE-C014,Module Registration,FE-G004,Frontend,TBD,TBD,Pending Analysis,0,TBD,TBD — Pending Stage 03 dependency analysis.
+FE-C015,Capability Registry,FE-G004,Frontend,TBD,TBD,Pending Analysis,0,TBD,TBD — Pending Stage 03 dependency analysis.
+FE-C016,Dependency Collector,FE-G005,Frontend,TBD,TBD,Pending Analysis,0,TBD,TBD — Pending Stage 03 dependency analysis.
+FE-C017,Dependency Validator,FE-G005,Frontend,TBD,TBD,Pending Analysis,0,TBD,TBD — Pending Stage 03 dependency analysis.
+FE-C018,Dependency Resolver,FE-G005,Frontend,TBD,TBD,Pending Analysis,0,TBD,TBD — Pending Stage 03 dependency analysis.
+FE-C019,Availability Manager,FE-G006,Frontend,TBD,TBD,Pending Analysis,0,TBD,TBD — Pending Stage 03 dependency analysis.
+FE-C020,Availability Distributor,FE-G006,Frontend,TBD,TBD,Pending Analysis,0,TBD,TBD — Pending Stage 03 dependency analysis.
+FE-C021,Module Manager,FE-G006,Frontend,TBD,TBD,Pending Analysis,0,TBD,TBD — Pending Stage 03 dependency analysis.
+FE-C022,Authentication,FE-G007,Frontend,TBD,TBD,Pending Analysis,0,TBD,TBD — Pending Stage 03 dependency analysis.
+FE-C023,Authorization,FE-G007,Frontend,TBD,TBD,Pending Analysis,0,TBD,TBD — Pending Stage 03 dependency analysis.
+FE-C024,Session,FE-G007,Frontend,TBD,TBD,Pending Analysis,0,TBD,TBD — Pending Stage 03 dependency analysis.
+FE-C025,Settings,FE-G008,Frontend,TBD,TBD,Pending Analysis,0,TBD,TBD — Pending Stage 03 dependency analysis.
+FE-C026,Notifications,FE-G008,Frontend,TBD,TBD,Pending Analysis,0,TBD,TBD — Pending Stage 03 dependency analysis.
+FE-C027,Error Management,FE-G008,Frontend,TBD,TBD,Pending Analysis,0,TBD,TBD — Pending Stage 03 dependency analysis.
+FE-C028,Localization,FE-G008,Frontend,TBD,TBD,Pending Analysis,0,TBD,TBD — Pending Stage 03 dependency analysis.
+FE-C029,Request Validation,FE-G009,Frontend,TBD,TBD,Pending Analysis,0,TBD,TBD — Pending Stage 03 dependency analysis.
+FE-C030,Authentication & Headers,FE-G009,Frontend,TBD,TBD,Pending Analysis,0,TBD,TBD — Pending Stage 03 dependency analysis.
+FE-C037,Request Context Manager,FE-G009,Frontend,TBD,TBD,Pending Analysis,0,TBD,TBD — Pending Stage 03 dependency analysis.
+FE-C031,Concurrency Manager,FE-G010,Frontend,TBD,TBD,Pending Analysis,0,TBD,TBD — Pending Stage 03 dependency analysis.
+FE-C032,Request Scheduler,FE-G010,Frontend,TBD,TBD,Pending Analysis,0,TBD,TBD — Pending Stage 03 dependency analysis.
+FE-C033,Execution Pool,FE-G010,Frontend,TBD,TBD,Pending Analysis,0,TBD,TBD — Pending Stage 03 dependency analysis.
+FE-C034,HTTP Client,FE-G011,Frontend,TBD,TBD,Pending Analysis,0,TBD,TBD — Pending Stage 03 dependency analysis.
+FE-C035,Priority Manager,FE-G012,Frontend,TBD,TBD,Pending Analysis,0,TBD,TBD — Pending Stage 03 dependency analysis.
+FE-C036,Rate Limiter,FE-G012,Frontend,TBD,TBD,Pending Analysis,0,TBD,TBD — Pending Stage 03 dependency analysis.
+FE-C038,Deduplication Manager,FE-G013,Frontend,TBD,TBD,Pending Analysis,0,TBD,TBD — Pending Stage 03 dependency analysis.
+FE-C039,HTTP Response Receiver,FE-G014,Frontend,TBD,TBD,Pending Analysis,0,TBD,TBD — Pending Stage 03 dependency analysis.
+FE-C040,Response Validation,FE-G014,Frontend,TBD,TBD,Pending Analysis,0,TBD,TBD — Pending Stage 03 dependency analysis.
+FE-C041,Error Handling,FE-G015,Frontend,TBD,TBD,Pending Analysis,0,TBD,TBD — Pending Stage 03 dependency analysis.
+FE-C042,Response Processing,FE-G015,Frontend,TBD,TBD,Pending Analysis,0,TBD,TBD — Pending Stage 03 dependency analysis.
+FE-C043,Response Dispatcher,FE-G015,Frontend,TBD,TBD,Pending Analysis,0,TBD,TBD — Pending Stage 03 dependency analysis.
+FE-C044,Configuration Manager,FE-G016,Frontend,TBD,TBD,Pending Analysis,0,TBD,TBD — Pending Stage 03 dependency analysis.
+FE-C047,Request Registry,FE-G016,Frontend,TBD,TBD,Pending Analysis,0,TBD,TBD — Pending Stage 03 dependency analysis.
+FE-C045,Performance Monitor,FE-G017,Frontend,TBD,TBD,Pending Analysis,0,TBD,TBD — Pending Stage 03 dependency analysis.
+FE-C046,Adaptive Engine,FE-G017,Frontend,TBD,TBD,Pending Analysis,0,TBD,TBD — Pending Stage 03 dependency analysis.
+FE-C048,Retry Manager,FE-G018,Frontend,TBD,TBD,Pending Analysis,0,TBD,TBD — Pending Stage 03 dependency analysis.
+FE-C053,Circuit Breaker,FE-G018,Frontend,TBD,TBD,Pending Analysis,0,TBD,TBD — Pending Stage 03 dependency analysis.
+FE-C049,Cancellation Manager,FE-G019,Frontend,TBD,TBD,Pending Analysis,0,TBD,TBD — Pending Stage 03 dependency analysis.
+FE-C050,Timeout Manager,FE-G019,Frontend,TBD,TBD,Pending Analysis,0,TBD,TBD — Pending Stage 03 dependency analysis.
+FE-C051,Token Manager,FE-G020,Frontend,TBD,TBD,Pending Analysis,0,TBD,TBD — Pending Stage 03 dependency analysis.
+FE-C052,Logging Manager,FE-G021,Frontend,TBD,TBD,Pending Analysis,0,TBD,TBD — Pending Stage 03 dependency analysis.
+FE-C054,Network State Manager,FE-G021,Frontend,TBD,TBD,Pending Analysis,0,TBD,TBD — Pending Stage 03 dependency analysis.
+FE-C055,Gateway Lifecycle Manager (physical Core),FE-G022,Frontend,TBD,TBD,Pending Analysis,0,TBD,TBD — Pending Stage 03 dependency analysis.
+FE-C056,API Gateway,FE-G022,Frontend,TBD,TBD,Pending Analysis,0,TBD,TBD — Pending Stage 03 dependency analysis.
+FE-C057,Gateway Factory,FE-G022,Frontend,TBD,TBD,Pending Analysis,0,TBD,TBD — Pending Stage 03 dependency analysis.
+FE-C058,Gateway Container,FE-G022,Frontend,TBD,TBD,Pending Analysis,0,TBD,TBD — Pending Stage 03 dependency analysis.
+FE-C059,Gateway Orchestrator,FE-G023,Frontend,TBD,TBD,Pending Analysis,0,TBD,TBD — Pending Stage 03 dependency analysis.
+FE-C060,Request Pipeline,FE-G024,Frontend,TBD,TBD,Pending Analysis,0,TBD,TBD — Pending Stage 03 dependency analysis.
+FE-C061,Request Admission,FE-G024,Frontend,TBD,TBD,Pending Analysis,0,TBD,TBD — Pending Stage 03 dependency analysis.
+FE-C062,Request Dispatch,FE-G024,Frontend,TBD,TBD,Pending Analysis,0,TBD,TBD — Pending Stage 03 dependency analysis.
+FE-C063,Response Pipeline,FE-G025,Frontend,TBD,TBD,Pending Analysis,0,TBD,TBD — Pending Stage 03 dependency analysis.
+FE-C064,Response Routing,FE-G025,Frontend,TBD,TBD,Pending Analysis,0,TBD,TBD — Pending Stage 03 dependency analysis.
+FE-C065,Response Finalization,FE-G025,Frontend,TBD,TBD,Pending Analysis,0,TBD,TBD — Pending Stage 03 dependency analysis.
+FE-C066,Request Interface,FE-G026,Frontend,TBD,TBD,Pending Analysis,0,TBD,TBD — Pending Stage 03 dependency analysis.
+FE-C067,Management Interface,FE-G026,Frontend,TBD,TBD,Pending Analysis,0,TBD,TBD — Pending Stage 03 dependency analysis.
+FE-C068,Monitoring Interface,FE-G026,Frontend,TBD,TBD,Pending Analysis,0,TBD,TBD — Pending Stage 03 dependency analysis.
+FE-C069,Lifecycle Interface,FE-G026,Frontend,TBD,TBD,Pending Analysis,0,TBD,TBD — Pending Stage 03 dependency analysis.
+FE-C070,Request Data,FE-G027,Frontend,TBD,TBD,Pending Analysis,0,TBD,TBD — Pending Stage 03 dependency analysis.
+FE-C071,Request Options,FE-G027,Frontend,TBD,TBD,Pending Analysis,0,TBD,TBD — Pending Stage 03 dependency analysis.
+FE-C072,Request Context,FE-G027,Frontend,TBD,TBD,Pending Analysis,0,TBD,TBD — Pending Stage 03 dependency analysis.
+FE-C073,Prepared Request,FE-G027,Frontend,TBD,TBD,Pending Analysis,0,TBD,TBD — Pending Stage 03 dependency analysis.
+FE-C074,Queued Request,FE-G028,Frontend,TBD,TBD,Pending Analysis,0,TBD,TBD — Pending Stage 03 dependency analysis.
+FE-C075,Execution Data,FE-G028,Frontend,TBD,TBD,Pending Analysis,0,TBD,TBD — Pending Stage 03 dependency analysis.
+FE-C076,Deduplication Data,FE-G028,Frontend,TBD,TBD,Pending Analysis,0,TBD,TBD — Pending Stage 03 dependency analysis.
+FE-C077,Raw Response,FE-G029,Frontend,TBD,TBD,Pending Analysis,0,TBD,TBD — Pending Stage 03 dependency analysis.
+FE-C078,Validation Result,FE-G029,Frontend,TBD,TBD,Pending Analysis,0,TBD,TBD — Pending Stage 03 dependency analysis.
+FE-C079,Processed Response,FE-G029,Frontend,TBD,TBD,Pending Analysis,0,TBD,TBD — Pending Stage 03 dependency analysis.
+FE-C080,Response Metadata,FE-G029,Frontend,TBD,TBD,Pending Analysis,0,TBD,TBD — Pending Stage 03 dependency analysis.
+FE-C081,Response Error,FE-G029,Frontend,TBD,TBD,Pending Analysis,0,TBD,TBD — Pending Stage 03 dependency analysis.
+FE-C082,Final Response,FE-G029,Frontend,TBD,TBD,Pending Analysis,0,TBD,TBD — Pending Stage 03 dependency analysis.
+FE-C083,Configuration Data,FE-G030,Frontend,TBD,TBD,Pending Analysis,0,TBD,TBD — Pending Stage 03 dependency analysis.
+FE-C084,Registry Data,FE-G030,Frontend,TBD,TBD,Pending Analysis,0,TBD,TBD — Pending Stage 03 dependency analysis.
+FE-C085,Request State,FE-G030,Frontend,TBD,TBD,Pending Analysis,0,TBD,TBD — Pending Stage 03 dependency analysis.
+FE-C086,Gateway State,FE-G030,Frontend,TBD,TBD,Pending Analysis,0,TBD,TBD — Pending Stage 03 dependency analysis.
+FE-C087,Attempt Data,FE-G031,Frontend,TBD,TBD,Pending Analysis,0,TBD,TBD — Pending Stage 03 dependency analysis.
+FE-C088,Concurrency Data,FE-G031,Frontend,TBD,TBD,Pending Analysis,0,TBD,TBD — Pending Stage 03 dependency analysis.
+FE-C089,Performance Metrics,FE-G031,Frontend,TBD,TBD,Pending Analysis,0,TBD,TBD — Pending Stage 03 dependency analysis.
+FE-C090,Adaptive Engine Data,FE-G031,Frontend,TBD,TBD,Pending Analysis,0,TBD,TBD — Pending Stage 03 dependency analysis.
+FE-C091,Retry Data,FE-G032,Frontend,TBD,TBD,Pending Analysis,0,TBD,TBD — Pending Stage 03 dependency analysis.
+FE-C092,Cancellation Data,FE-G032,Frontend,TBD,TBD,Pending Analysis,0,TBD,TBD — Pending Stage 03 dependency analysis.
+FE-C093,Timeout Data,FE-G032,Frontend,TBD,TBD,Pending Analysis,0,TBD,TBD — Pending Stage 03 dependency analysis.
+FE-C094,Token Data,FE-G033,Frontend,TBD,TBD,Pending Analysis,0,TBD,TBD — Pending Stage 03 dependency analysis.
+FE-C095,Logging Data,FE-G033,Frontend,TBD,TBD,Pending Analysis,0,TBD,TBD — Pending Stage 03 dependency analysis.
+FE-C096,Rate Limiting Data,FE-G033,Frontend,TBD,TBD,Pending Analysis,0,TBD,TBD — Pending Stage 03 dependency analysis.
+FE-C097,Circuit Breaker Data,FE-G034,Frontend,TBD,TBD,Pending Analysis,0,TBD,TBD — Pending Stage 03 dependency analysis.
+FE-C098,Network State Data,FE-G034,Frontend,TBD,TBD,Pending Analysis,0,TBD,TBD — Pending Stage 03 dependency analysis.
+FE-C099,Event Data,FE-G034,Frontend,TBD,TBD,Pending Analysis,0,TBD,TBD — Pending Stage 03 dependency analysis.
+FE-C100,Internal Error Data,FE-G034,Frontend,TBD,TBD,Pending Analysis,0,TBD,TBD — Pending Stage 03 dependency analysis.
+FE-C101,Transport Result,FE-G034,Frontend,TBD,TBD,Pending Analysis,0,TBD,TBD — Pending Stage 03 dependency analysis.
+FE-C102,Local Storage Adapter,FE-G035,Frontend,TBD,TBD,Pending Analysis,0,TBD,TBD — Pending Stage 03 dependency analysis.
+FE-C103,Session Storage Adapter,FE-G035,Frontend,TBD,TBD,Pending Analysis,0,TBD,TBD — Pending Stage 03 dependency analysis.
+FE-C104,IndexedDB Adapter,FE-G035,Frontend,TBD,TBD,Pending Analysis,0,TBD,TBD — Pending Stage 03 dependency analysis.
+FE-C105,Memory Storage Adapter,FE-G035,Frontend,TBD,TBD,Pending Analysis,0,TBD,TBD — Pending Stage 03 dependency analysis.
+FE-C106,Storage Manager,FE-G036,Frontend,TBD,TBD,Pending Analysis,0,TBD,TBD — Pending Stage 03 dependency analysis.
+FE-C107,Storage Config,FE-G036,Frontend,TBD,TBD,Pending Analysis,0,TBD,TBD — Pending Stage 03 dependency analysis.
+FE-C108,Connection,FE-G037,Frontend,TBD,TBD,Pending Analysis,0,TBD,TBD — Pending Stage 03 dependency analysis.
+FE-C111,Adapters,FE-G037,Frontend,TBD,TBD,Pending Analysis,0,TBD,TBD — Pending Stage 03 dependency analysis.
+FE-C109,Subscriptions,FE-G038,Frontend,TBD,TBD,Pending Analysis,0,TBD,TBD — Pending Stage 03 dependency analysis.
+FE-C110,Messages,FE-G038,Frontend,TBD,TBD,Pending Analysis,0,TBD,TBD — Pending Stage 03 dependency analysis.
+FE-C112,Realtime Manager,FE-G039,Frontend,TBD,TBD,Pending Analysis,0,TBD,TBD — Pending Stage 03 dependency analysis.
+FE-C113,Configuration,FE-G039,Frontend,TBD,TBD,Pending Analysis,0,TBD,TBD — Pending Stage 03 dependency analysis.
+FE-C114,Infrastructure Config,FE-G039,Frontend,TBD,TBD,Pending Analysis,0,TBD,TBD — Pending Stage 03 dependency analysis.
+FE-C115,Brand,FE-G040,Frontend,TBD,TBD,Pending Analysis,0,TBD,TBD — Pending Stage 03 dependency analysis.
+FE-C116,Colors,FE-G040,Frontend,TBD,TBD,Pending Analysis,0,TBD,TBD — Pending Stage 03 dependency analysis.
+FE-C117,Typography,FE-G040,Frontend,TBD,TBD,Pending Analysis,0,TBD,TBD — Pending Stage 03 dependency analysis.
+FE-C118,Dimensions,FE-G040,Frontend,TBD,TBD,Pending Analysis,0,TBD,TBD — Pending Stage 03 dependency analysis.
+FE-C119,Spacing,FE-G040,Frontend,TBD,TBD,Pending Analysis,0,TBD,TBD — Pending Stage 03 dependency analysis.
+FE-C120,Gradients,FE-G041,Frontend,TBD,TBD,Pending Analysis,0,TBD,TBD — Pending Stage 03 dependency analysis.
+FE-C121,Borders,FE-G041,Frontend,TBD,TBD,Pending Analysis,0,TBD,TBD — Pending Stage 03 dependency analysis.
+FE-C122,Shadows,FE-G041,Frontend,TBD,TBD,Pending Analysis,0,TBD,TBD — Pending Stage 03 dependency analysis.
+FE-C123,Effects,FE-G041,Frontend,TBD,TBD,Pending Analysis,0,TBD,TBD — Pending Stage 03 dependency analysis.
+FE-C124,Icons,FE-G041,Frontend,TBD,TBD,Pending Analysis,0,TBD,TBD — Pending Stage 03 dependency analysis.
+FE-C125,Imagery,FE-G041,Frontend,TBD,TBD,Pending Analysis,0,TBD,TBD — Pending Stage 03 dependency analysis.
+FE-C126,Layout,FE-G042,Frontend,TBD,TBD,Pending Analysis,0,TBD,TBD — Pending Stage 03 dependency analysis.
+FE-C127,Breakpoints,FE-G042,Frontend,TBD,TBD,Pending Analysis,0,TBD,TBD — Pending Stage 03 dependency analysis.
+FE-C128,Animations,FE-G042,Frontend,TBD,TBD,Pending Analysis,0,TBD,TBD — Pending Stage 03 dependency analysis.
+FE-C129,Interactions,FE-G042,Frontend,TBD,TBD,Pending Analysis,0,TBD,TBD — Pending Stage 03 dependency analysis.
+FE-C130,States,FE-G042,Frontend,TBD,TBD,Pending Analysis,0,TBD,TBD — Pending Stage 03 dependency analysis.
+FE-C131,Layers,FE-G042,Frontend,TBD,TBD,Pending Analysis,0,TBD,TBD — Pending Stage 03 dependency analysis.
+FE-C132,Charts,FE-G043,Frontend,TBD,TBD,Pending Analysis,0,TBD,TBD — Pending Stage 03 dependency analysis.
+FE-C133,Components,FE-G043,Frontend,TBD,TBD,Pending Analysis,0,TBD,TBD — Pending Stage 03 dependency analysis.
+FE-C134,Themes,FE-G043,Frontend,TBD,TBD,Pending Analysis,0,TBD,TBD — Pending Stage 03 dependency analysis.
+FE-C135,Accessibility,FE-G043,Frontend,TBD,TBD,Pending Analysis,0,TBD,TBD — Pending Stage 03 dependency analysis.
+FE-C136,Localization,FE-G043,Frontend,TBD,TBD,Pending Analysis,0,TBD,TBD — Pending Stage 03 dependency analysis.
+FE-C137,Assets,FE-G043,Frontend,TBD,TBD,Pending Analysis,0,TBD,TBD — Pending Stage 03 dependency analysis.
+FE-C138,Load Identity,FE-G044,Frontend,TBD,TBD,Pending Analysis,0,TBD,TBD — Pending Stage 03 dependency analysis.
+FE-C139,Resolve Tokens,FE-G044,Frontend,TBD,TBD,Pending Analysis,0,TBD,TBD — Pending Stage 03 dependency analysis.
+FE-C140,Generate Variables,FE-G044,Frontend,TBD,TBD,Pending Analysis,0,TBD,TBD — Pending Stage 03 dependency analysis.
+FE-C141,Apply Theme,FE-G044,Frontend,TBD,TBD,Pending Analysis,0,TBD,TBD — Pending Stage 03 dependency analysis.
+FE-C142,Validate Identity,FE-G044,Frontend,TBD,TBD,Pending Analysis,0,TBD,TBD — Pending Stage 03 dependency analysis.
+FE-C143,Configuration,FE-G045,Frontend,TBD,TBD,Pending Analysis,0,TBD,TBD — Pending Stage 03 dependency analysis.
+FE-C144,Tokens,FE-G045,Frontend,TBD,TBD,Pending Analysis,0,TBD,TBD — Pending Stage 03 dependency analysis.
+FE-C149,Contracts,FE-G045,Frontend,TBD,TBD,Pending Analysis,0,TBD,TBD — Pending Stage 03 dependency analysis.
+FE-C145,Styling,FE-G046,Frontend,TBD,TBD,Pending Analysis,0,TBD,TBD — Pending Stage 03 dependency analysis.
+FE-C146,Responsive,FE-G046,Frontend,TBD,TBD,Pending Analysis,0,TBD,TBD — Pending Stage 03 dependency analysis.
+FE-C147,State,FE-G047,Frontend,TBD,TBD,Pending Analysis,0,TBD,TBD — Pending Stage 03 dependency analysis.
+FE-C148,Composition,FE-G047,Frontend,TBD,TBD,Pending Analysis,0,TBD,TBD — Pending Stage 03 dependency analysis.
+FE-C150,Primitives,FE-G048,Frontend,TBD,TBD,Pending Analysis,0,TBD,TBD — Pending Stage 03 dependency analysis.
+FE-C153,Utilities,FE-G048,Frontend,TBD,TBD,Pending Analysis,0,TBD,TBD — Pending Stage 03 dependency analysis.
+FE-C151,Accessibility,FE-G049,Frontend,TBD,TBD,Pending Analysis,0,TBD,TBD — Pending Stage 03 dependency analysis.
+FE-C152,Availability,FE-G049,Frontend,TBD,TBD,Pending Analysis,0,TBD,TBD — Pending Stage 03 dependency analysis.
+FE-C154,Form,FE-G050,Frontend,TBD,TBD,Pending Analysis,0,TBD,TBD — Pending Stage 03 dependency analysis.
+FE-C159,Input,FE-G050,Frontend,TBD,TBD,Pending Analysis,0,TBD,TBD — Pending Stage 03 dependency analysis.
+FE-C155,Table,FE-G051,Frontend,TBD,TBD,Pending Analysis,0,TBD,TBD — Pending Stage 03 dependency analysis.
+FE-C156,Card,FE-G052,Frontend,TBD,TBD,Pending Analysis,0,TBD,TBD — Pending Stage 03 dependency analysis.
+FE-C166,Display,FE-G052,Frontend,TBD,TBD,Pending Analysis,0,TBD,TBD — Pending Stage 03 dependency analysis.
+FE-C157,Popup,FE-G053,Frontend,TBD,TBD,Pending Analysis,0,TBD,TBD — Pending Stage 03 dependency analysis.
+FE-C158,Button,FE-G053,Frontend,TBD,TBD,Pending Analysis,0,TBD,TBD — Pending Stage 03 dependency analysis.
+FE-C160,Layout,FE-G054,Frontend,TBD,TBD,Pending Analysis,0,TBD,TBD — Pending Stage 03 dependency analysis.
+FE-C168,Page,FE-G054,Frontend,TBD,TBD,Pending Analysis,0,TBD,TBD — Pending Stage 03 dependency analysis.
+FE-C161,Navigation,FE-G055,Frontend,TBD,TBD,Pending Analysis,0,TBD,TBD — Pending Stage 03 dependency analysis.
+FE-C186,Search,FE-G055,Frontend,TBD,TBD,Pending Analysis,0,TBD,TBD — Pending Stage 03 dependency analysis.
+FE-C162,Notification,FE-G056,Frontend,TBD,TBD,Pending Analysis,0,TBD,TBD — Pending Stage 03 dependency analysis.
+FE-C167,Feedback,FE-G056,Frontend,TBD,TBD,Pending Analysis,0,TBD,TBD — Pending Stage 03 dependency analysis.
+FE-C163,Chart,FE-G057,Frontend,TBD,TBD,Pending Analysis,0,TBD,TBD — Pending Stage 03 dependency analysis.
+FE-C184,Dashboard,FE-G057,Frontend,TBD,TBD,Pending Analysis,0,TBD,TBD — Pending Stage 03 dependency analysis.
+FE-C164,Filter,FE-G058,Frontend,TBD,TBD,Pending Analysis,0,TBD,TBD — Pending Stage 03 dependency analysis.
+FE-C183,DataView,FE-G058,Frontend,TBD,TBD,Pending Analysis,0,TBD,TBD — Pending Stage 03 dependency analysis.
+FE-C165,File,FE-G059,Frontend,TBD,TBD,Pending Analysis,0,TBD,TBD — Pending Stage 03 dependency analysis.
+FE-C174,Editor,FE-G059,Frontend,TBD,TBD,Pending Analysis,0,TBD,TBD — Pending Stage 03 dependency analysis.
+FE-C169,Calendar,FE-G060,Frontend,TBD,TBD,Pending Analysis,0,TBD,TBD — Pending Stage 03 dependency analysis.
+FE-C180,Scheduler,FE-G060,Frontend,TBD,TBD,Pending Analysis,0,TBD,TBD — Pending Stage 03 dependency analysis.
+FE-C170,Map,FE-G061,Frontend,TBD,TBD,Pending Analysis,0,TBD,TBD — Pending Stage 03 dependency analysis.
+FE-C171,Board,FE-G062,Frontend,TBD,TBD,Pending Analysis,0,TBD,TBD — Pending Stage 03 dependency analysis.
+FE-C172,Timeline,FE-G062,Frontend,TBD,TBD,Pending Analysis,0,TBD,TBD — Pending Stage 03 dependency analysis.
+FE-C173,Tree,FE-G063,Frontend,TBD,TBD,Pending Analysis,0,TBD,TBD — Pending Stage 03 dependency analysis.
+FE-C175,List,FE-G063,Frontend,TBD,TBD,Pending Analysis,0,TBD,TBD — Pending Stage 03 dependency analysis.
+FE-C176,Header,FE-G064,Frontend,TBD,TBD,Pending Analysis,0,TBD,TBD — Pending Stage 03 dependency analysis.
+FE-C177,Sidebar,FE-G064,Frontend,TBD,TBD,Pending Analysis,0,TBD,TBD — Pending Stage 03 dependency analysis.
+FE-C178,MainContent,FE-G064,Frontend,TBD,TBD,Pending Analysis,0,TBD,TBD — Pending Stage 03 dependency analysis.
+FE-C179,Stepper,FE-G065,Frontend,TBD,TBD,Pending Analysis,0,TBD,TBD — Pending Stage 03 dependency analysis.
+FE-C181,Gantt,FE-G066,Frontend,TBD,TBD,Pending Analysis,0,TBD,TBD — Pending Stage 03 dependency analysis.
+FE-C182,Spreadsheet,FE-G067,Frontend,TBD,TBD,Pending Analysis,0,TBD,TBD — Pending Stage 03 dependency analysis.
+FE-C185,Diagram,FE-G068,Frontend,TBD,TBD,Pending Analysis,0,TBD,TBD — Pending Stage 03 dependency analysis.
+FE-C187,useDebounce,FE-G069,Frontend,TBD,TBD,Pending Analysis,0,TBD,TBD — Pending Stage 03 dependency analysis.
+FE-C188,useThrottle,FE-G069,Frontend,TBD,TBD,Pending Analysis,0,TBD,TBD — Pending Stage 03 dependency analysis.
+FE-C189,useDisclosure,FE-G069,Frontend,TBD,TBD,Pending Analysis,0,TBD,TBD — Pending Stage 03 dependency analysis.
+FE-C191,usePrevious,FE-G069,Frontend,TBD,TBD,Pending Analysis,0,TBD,TBD — Pending Stage 03 dependency analysis.
+FE-C190,useMediaQuery,FE-G070,Frontend,TBD,TBD,Pending Analysis,0,TBD,TBD — Pending Stage 03 dependency analysis.
+FE-C192,useEventListener,FE-G070,Frontend,TBD,TBD,Pending Analysis,0,TBD,TBD — Pending Stage 03 dependency analysis.
+FE-C193,useOnlineStatus,FE-G070,Frontend,TBD,TBD,Pending Analysis,0,TBD,TBD — Pending Stage 03 dependency analysis.
+FE-C194,Date,FE-G071,Frontend,TBD,TBD,Pending Analysis,0,TBD,TBD — Pending Stage 03 dependency analysis.
+FE-C195,Number,FE-G071,Frontend,TBD,TBD,Pending Analysis,0,TBD,TBD — Pending Stage 03 dependency analysis.
+FE-C196,Currency,FE-G071,Frontend,TBD,TBD,Pending Analysis,0,TBD,TBD — Pending Stage 03 dependency analysis.
+FE-C197,String,FE-G072,Frontend,TBD,TBD,Pending Analysis,0,TBD,TBD — Pending Stage 03 dependency analysis.
+FE-C198,Array,FE-G072,Frontend,TBD,TBD,Pending Analysis,0,TBD,TBD — Pending Stage 03 dependency analysis.
+FE-C199,Object,FE-G072,Frontend,TBD,TBD,Pending Analysis,0,TBD,TBD — Pending Stage 03 dependency analysis.
+FE-C200,Validation,FE-G073,Frontend,TBD,TBD,Pending Analysis,0,TBD,TBD — Pending Stage 03 dependency analysis.
+FE-C201,File,FE-G073,Frontend,TBD,TBD,Pending Analysis,0,TBD,TBD — Pending Stage 03 dependency analysis.
+FE-C202,Formatting,FE-G073,Frontend,TBD,TBD,Pending Analysis,0,TBD,TBD — Pending Stage 03 dependency analysis.
+FE-C203,Common,FE-G074,Frontend,TBD,TBD,Pending Analysis,0,TBD,TBD — Pending Stage 03 dependency analysis.
+FE-C204,Pagination,FE-G074,Frontend,TBD,TBD,Pending Analysis,0,TBD,TBD — Pending Stage 03 dependency analysis.
+FE-C205,Utility,FE-G074,Frontend,TBD,TBD,Pending Analysis,0,TBD,TBD — Pending Stage 03 dependency analysis.
+FE-C206,Pagination,FE-G075,Frontend,TBD,TBD,Pending Analysis,0,TBD,TBD — Pending Stage 03 dependency analysis.
+FE-C207,Sorting,FE-G075,Frontend,TBD,TBD,Pending Analysis,0,TBD,TBD — Pending Stage 03 dependency analysis.
+FE-C208,Filtering,FE-G075,Frontend,TBD,TBD,Pending Analysis,0,TBD,TBD — Pending Stage 03 dependency analysis.
+FE-C209,Errors,FE-G075,Frontend,TBD,TBD,Pending Analysis,0,TBD,TBD — Pending Stage 03 dependency analysis.
+FE-C210,Common,FE-G076,Frontend,TBD,TBD,Pending Analysis,0,TBD,TBD — Pending Stage 03 dependency analysis.
+FE-C211,Date,FE-G076,Frontend,TBD,TBD,Pending Analysis,0,TBD,TBD — Pending Stage 03 dependency analysis.
+FE-C212,File,FE-G076,Frontend,TBD,TBD,Pending Analysis,0,TBD,TBD — Pending Stage 03 dependency analysis.
+FE-C213,reset.css,FE-G077,Frontend,TBD,TBD,Pending Analysis,0,TBD,TBD — Pending Stage 03 dependency analysis.
+FE-C214,global.css,FE-G077,Frontend,TBD,TBD,Pending Analysis,0,TBD,TBD — Pending Stage 03 dependency analysis.
+FE-C215,utilities.css,FE-G077,Frontend,TBD,TBD,Pending Analysis,0,TBD,TBD — Pending Stage 03 dependency analysis.
+FE-C216,responsive.css,FE-G077,Frontend,TBD,TBD,Pending Analysis,0,TBD,TBD — Pending Stage 03 dependency analysis.
+FE-C217,Images,FE-G078,Frontend,TBD,TBD,Pending Analysis,0,TBD,TBD — Pending Stage 03 dependency analysis.
+FE-C218,Illustrations,FE-G078,Frontend,TBD,TBD,Pending Analysis,0,TBD,TBD — Pending Stage 03 dependency analysis.
+FE-C219,Files,FE-G078,Frontend,TBD,TBD,Pending Analysis,0,TBD,TBD — Pending Stage 03 dependency analysis.
+FE-C220,Pages,FE-G079,Frontend,TBD,TBD,Pending Analysis,0,TBD,TBD — Pending Stage 03 dependency analysis.
+FE-C221,Components,FE-G079,Frontend,TBD,TBD,Pending Analysis,0,TBD,TBD — Pending Stage 03 dependency analysis.
+FE-C222,Configurations,FE-G079,Frontend,TBD,TBD,Pending Analysis,0,TBD,TBD — Pending Stage 03 dependency analysis.
+FE-C223,Hooks,FE-G079,Frontend,TBD,TBD,Pending Analysis,0,TBD,TBD — Pending Stage 03 dependency analysis.
+FE-C224,Features,FE-G080,Frontend,TBD,TBD,Pending Analysis,0,TBD,TBD — Pending Stage 03 dependency analysis.
+FE-C225,Workflows,FE-G080,Frontend,TBD,TBD,Pending Analysis,0,TBD,TBD — Pending Stage 03 dependency analysis.
+FE-C226,Business Rules,FE-G081,Frontend,TBD,TBD,Pending Analysis,0,TBD,TBD — Pending Stage 03 dependency analysis.
+FE-C227,Business Calculations,FE-G081,Frontend,TBD,TBD,Pending Analysis,0,TBD,TBD — Pending Stage 03 dependency analysis.
+FE-C228,Business Functions,FE-G081,Frontend,TBD,TBD,Pending Analysis,0,TBD,TBD — Pending Stage 03 dependency analysis.
+FE-C229,Data Gateway API,FE-G082,Frontend,TBD,TBD,Pending Analysis,0,TBD,TBD — Pending Stage 03 dependency analysis.
+FE-C230,Data Gateway State,FE-G082,Frontend,TBD,TBD,Pending Analysis,0,TBD,TBD — Pending Stage 03 dependency analysis.
+FE-C231,Cache,FE-G082,Frontend,TBD,TBD,Pending Analysis,0,TBD,TBD — Pending Stage 03 dependency analysis.
+FE-C232,Mappers,FE-G082,Frontend,TBD,TBD,Pending Analysis,0,TBD,TBD — Pending Stage 03 dependency analysis.
+FE-C233,Integration Imports,FE-G083,Frontend,TBD,TBD,Pending Analysis,0,TBD,TBD — Pending Stage 03 dependency analysis.
+FE-C234,Integration Exports,FE-G083,Frontend,TBD,TBD,Pending Analysis,0,TBD,TBD — Pending Stage 03 dependency analysis.
+FE-C235,Integration Contracts,FE-G083,Frontend,TBD,TBD,Pending Analysis,0,TBD,TBD — Pending Stage 03 dependency analysis.
+FE-C236,Features Dependencies,FE-G084,Frontend,TBD,TBD,Pending Analysis,0,TBD,TBD — Pending Stage 03 dependency analysis.
+FE-C237,Workflows Dependencies,FE-G084,Frontend,TBD,TBD,Pending Analysis,0,TBD,TBD — Pending Stage 03 dependency analysis.
+FE-C238,UI Dependencies,FE-G084,Frontend,TBD,TBD,Pending Analysis,0,TBD,TBD — Pending Stage 03 dependency analysis.
+FE-C239,Data Dependencies,FE-G084,Frontend,TBD,TBD,Pending Analysis,0,TBD,TBD — Pending Stage 03 dependency analysis.
+FE-C240,Availability Store,FE-G085,Frontend,TBD,TBD,Pending Analysis,0,TBD,TBD — Pending Stage 03 dependency analysis.
+FE-C241,Availability Selectors,FE-G085,Frontend,TBD,TBD,Pending Analysis,0,TBD,TBD — Pending Stage 03 dependency analysis.
+FE-C242,Availability Hooks,FE-G085,Frontend,TBD,TBD,Pending Analysis,0,TBD,TBD — Pending Stage 03 dependency analysis.
+FE-C243,Module Definition / module.js,FE-G086,Frontend,TBD,TBD,Pending Analysis,0,TBD,TBD — Pending Stage 03 dependency analysis.
+FE-C244,Public Interface / index.js,FE-G086,Frontend,TBD,TBD,Pending Analysis,0,TBD,TBD — Pending Stage 03 dependency analysis.
+FE-C245,Settings,FE-G087,Frontend,TBD,TBD,Pending Analysis,0,TBD,TBD — Pending Stage 03 dependency analysis.
+FE-C246,Defaults,FE-G087,Frontend,TBD,TBD,Pending Analysis,0,TBD,TBD — Pending Stage 03 dependency analysis.
+FE-C247,Permissions,FE-G087,Frontend,TBD,TBD,Pending Analysis,0,TBD,TBD — Pending Stage 03 dependency analysis.
+FE-C248,Constants,FE-G087,Frontend,TBD,TBD,Pending Analysis,0,TBD,TBD — Pending Stage 03 dependency analysis.
+FE-C249,Localization,FE-G087,Frontend,TBD,TBD,Pending Analysis,0,TBD,TBD — Pending Stage 03 dependency analysis.
+FE-C250,Module Generator / create-module.js,FE-G088,Frontend,TBD,TBD,Pending Analysis,0,TBD,TBD — Pending Stage 03 dependency analysis.
+FE-C251,Standard Module Template,FE-G088,Frontend,TBD,TBD,Pending Analysis,0,TBD,TBD — Pending Stage 03 dependency analysis.
+FE-C252,Build & Deployment Strategy,FE-G089,Frontend,TBD,TBD,Pending Analysis,0,TBD,TBD — Pending Stage 03 dependency analysis.
+FE-C253,Testing Architecture,FE-G089,Frontend,TBD,TBD,Pending Analysis,0,TBD,TBD — Pending Stage 03 dependency analysis.
+FE-C254,Stale Response Manager (V2),FE-G090,Frontend,TBD,TBD,Pending Analysis,0,TBD,Deferred to V2 — excluded from V1 execution order.
+FE-C255,Request Policy Manager (V2),FE-G090,Frontend,TBD,TBD,Pending Analysis,0,TBD,Deferred to V2 — excluded from V1 execution order.
+FE-C256,Independent Admission Controller (unresolved; not additional count),FE-G091,Frontend,TBD,TBD,Pending Analysis,0,TBD,Unresolved in architecture — pending decision.
