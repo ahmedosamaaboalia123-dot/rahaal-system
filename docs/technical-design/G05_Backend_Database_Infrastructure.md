@@ -8,7 +8,7 @@
 | **Project** | Rahaal System — Reusable ERP Architecture |
 | **Repository** | `rahaal-system` (`https://github.com/ahmedosamaaboalia123-dot/rahaal-system`) |
 | **Group ID** | `G05` |
-| **Version** | `1.1` *(Revision 1.1: تصحيحات `F27`, `F30`–`F50` — تسوية المعاملات والعمليات المتداخلة والتحقق من نتيجة `COMMIT` وخوارزمية `ROLLBACK` وإزالة الأخطاء الخام وإلزامية TLS في الإنتاج والتجهيز وتعارض معاملات الرابط وحصرية الترحيلات المعاملاتية والبصمة الكاملة والجدول المؤهّل `erp_infrastructure.schema_migrations` وخوارزمية `getStatus()` والتزامن في دورة الحياة والصحة بدون Pool وتوسيع فهرس الاختبارات)* |
+| **Version** | `1.2` *(Revision 1.2: تصحيحات `R11`–`R15` و`R17`–`R20` — استبدال `withCleanupFailure` بـ `attachDatabaseCleanupFailure` وعقد `DatabaseErrorDetails`، معالجة فشل `ROLLBACK` بعد خطأ أعمال عبر `TX_CLEANUP_FAILED`، مراقبة الرفض الكاملة `observeRejection`/`rejectObserved`، توحيد Diagram 05 وDiagram 06، محاسبة الموارد `ManagedClientLease` والـ `try/finally` المتداخل، فهرس الدوال المساعدة الداخلية، حدود ذرية الترحيلات، وتنظيف موارد `getStatus()`)* |
 | **Stage** | Technical Design (`Stage 02 — In Progress`) |
 | **Status** | `Draft — Pending Owner Review` |
 | **Implementation Status** | `Not Implemented` |
@@ -18,7 +18,7 @@
 | **Data Access Approach** | `Raw SQL` *(Parameterized Queries Only)* |
 | **ORM** | `Not Allowed` |
 | **Primary References** | [Final_Backend_Architecture_Report_Updated.md](../backend-structure-plan/Final_Backend_Architecture_Report_Updated.md), [G01](./G01_Technology_And_Engineering_Standards.md) *(Rev `1.1`)*, [G02](./G02_Project_Structure_And_Development_Conventions.md) *(Rev `1.1`)* |
-| **Additional References** | [G03](./G03_Backend_Shared_Resources.md) *(Rev `1.1` — Draft)*, [G04](./G04_Backend_Core_Configuration.md) *(Rev `1.1` — Draft)*, [Backend_Technical_Inventory_Grouped_V1_Renumbered.md](../backend-structure-plan/Backend_Technical_Inventory_Grouped_V1_Renumbered.md) (`BE-C074`–`BE-C079`) |
+| **Additional References** | [G03](./G03_Backend_Shared_Resources.md) *(Rev `1.2` — Draft)*, [G04](./G04_Backend_Core_Configuration.md) *(Rev `1.2` — Draft)*, [Backend_Technical_Inventory_Grouped_V1_Renumbered.md](../backend-structure-plan/Backend_Technical_Inventory_Grouped_V1_Renumbered.md) (`BE-C074`–`BE-C079`) |
 
 > **تنويه تنفيذي:** يمثّل هذا المستند **التصميم التقني الجاهز للتنفيذ (`Implementation-Ready Technical Design`)** لطبقة البنية التحتية لقاعدة البيانات (`G05 — Backend Database Infrastructure`) فقط. لا ينشئ هذا المستند كودًا إنتاجيًا ولا جداول أعمال ولا ملفات Docker أو `package.json`، ولا يبدأ التنفيذ الفعلي داخل `src/infrastructure/database/` إلا بعد مراجعة وموافقة صاحب المشروع.
 
@@ -424,22 +424,36 @@ export interface Database extends QueryExecutor {
 }
 ```
 
-### 9.2 Normative Transaction Execution Algorithm (`F30`, `F31`, `F33`, `F34`)
+### 9.2 Normative Transaction Execution Algorithm (`F30`, `F31`, `F33`, `F34`, `R11`–`R13`, `R17`, `R18`)
 
-تعتمد `G05` في `V1` **سياسة التنفيذ التسلسلي داخل المعاملة (`Sequential Transaction Execution`)**: يُسمح بعملية SQL واحدة نشطة كحد أقصى لكل `TransactionExecutor` في اللحظة الواحدة؛ وأي استدعاء متزامن متداخل يُرفض بـ `TX_CONCURRENT_OPERATION` ويُبطل أهلية المعاملة للـ `COMMIT`. كما تُراقَب جميع العمليات المقبولة داخليًا (`settled.then(noop, noop)`) لمنع `UnhandledPromiseRejection` مع الإبقاء على رفض الوعد للمستدعي.
+تعتمد `G05` في `V1` **سياسة التنفيذ التسلسلي داخل المعاملة (`Sequential Transaction Execution`)**: يُسمح بعملية SQL واحدة نشطة كحد أقصى لكل `TransactionExecutor`؛ وأي استدعاء متزامن متداخل يُرفض عبر `rejectObserved(createTxMisuseError("TX_CONCURRENT_OPERATION"))` ويُبطل أهلية المعاملة للـ `COMMIT`. كما تُراقَب **جميع** الوعود المرفوضة المباشرة عبر `observeRejection()` / `rejectObserved()` لمنع `UnhandledPromiseRejection` دون تحويل الرفض إلى نجاح للمستدعي (`R13`).
 
 ```typescript
 type InternalTransactionPhase =
-  | "starting"
-  | "active"
-  | "settling"
-  | "committing"
-  | "rolling_back"
-  | "committed"
-  | "rolled_back"
-  | "failed"
-  | "outcome_unknown"
-  | "closed";
+  | "starting" | "active" | "settling" | "committing"
+  | "rolling_back" | "committed" | "rolled_back"
+  | "failed" | "outcome_unknown" | "closed";
+
+interface ManagedLeaseReleaseResult {
+  readonly released: boolean;
+  readonly unresolved: boolean;
+  readonly cleanupFailureCode?: DatabaseErrorCode;
+}
+
+interface ManagedClientLease {
+  readonly client: PoolClient;
+  /** Idempotent once-release wrapper: NEVER throws raw driver errors; records unresolved cleanup if driver release fails (R17). */
+  release(destroyOnError?: boolean): ManagedLeaseReleaseResult;
+}
+
+function observeRejection<T>(promise: Promise<T>): Promise<T> {
+  void promise.then(() => undefined, () => undefined);
+  return promise;
+}
+
+function rejectObserved<T>(error: unknown): Promise<T> {
+  return observeRejection(Promise.reject<T>(error));
+}
 
 async function executeControlledRollback(
   client: PoolClient,
@@ -465,7 +479,7 @@ async function executeTransaction<TResult>(
   options: TransactionOptions = {}
 ): Promise<TResult> {
   assertLifecycleReadyForNewTopLevelOp();
-  validateTransactionOptions(options); // rejects unknown isolationLevel before acquiring client
+  validateTransactionOptions(options);
   if (options.signal?.aborted) {
     throw createCanceledError("Transaction aborted before connection acquisition.", "acquire");
   }
@@ -475,14 +489,17 @@ async function executeTransaction<TResult>(
   let phase: InternalTransactionPhase = "starting";
   let admissionOpen = false;
   let outstandingOp: Promise<unknown> | null = null;
-  let hasSqlFailed = false;
+  let txInvalidated = false;
   let misuseCode: "TX_CONCURRENT_OPERATION" | "TX_UNSETTLED_OPERATION" | null = null;
   let destroyConnection = false;
+  let committedValue: TResult | undefined;
+  let committedConfirmed = false;
+  let finalError: unknown = undefined;
+  let hasFinalError = false;
 
   try {
     lease = await poolMgr.acquireClient();
 
-    // F31: Recheck cancellation immediately after acquisition, before BEGIN
     if (options.signal?.aborted) {
       phase = "closed";
       throw createCanceledError("Transaction aborted after connection acquisition before BEGIN.", "begin");
@@ -507,22 +524,31 @@ async function executeTransaction<TResult>(
         qOpts?: QueryExecutionOptions
       ): Promise<QueryResult<TRow>> {
         if (!admissionOpen || phase !== "active") {
-          return Promise.reject(createExecutorExpiredError());
+          return rejectObserved(createExecutorExpiredError());
         }
         if (options.signal?.aborted || qOpts?.signal?.aborted) {
-          return Promise.reject(createCanceledError("Transaction query aborted before dispatch.", "query"));
+          txInvalidated = true; // R13: Prevent commit after swallowed query/tx cancellation
+          return rejectObserved(createCanceledError("Transaction query aborted before dispatch.", "query"));
         }
         if (outstandingOp !== null) {
           misuseCode = "TX_CONCURRENT_OPERATION";
-          return Promise.reject(createTxMisuseError("TX_CONCURRENT_OPERATION"));
+          txInvalidated = true;
+          return rejectObserved(createTxMisuseError("TX_CONCURRENT_OPERATION"));
         }
-        const p = executeClientQuery<TRow>(lease!.client, sql, parameters, qOpts);
-        const tracked = p.then(
-          (res) => { outstandingOp = null; return res; },
-          (err) => { outstandingOp = null; hasSqlFailed = true; throw err; }
+        let rawPromise: Promise<QueryResult<TRow>>;
+        try {
+          rawPromise = executeClientQuery<TRow>(lease!.client, sql, parameters, qOpts);
+        } catch (syncErr) {
+          // R13: Synchronous query initiation failure invalidates tx without corrupting outstandingOp
+          txInvalidated = true;
+          return rejectObserved(classifyPgError(syncErr, { phase: "query" }));
+        }
+        const tracked = observeRejection(
+          rawPromise.then(
+            (res) => { outstandingOp = null; return res; },
+            (err) => { outstandingOp = null; txInvalidated = true; throw err; }
+          )
         );
-        // Prevent unhandled rejection if consumer drops the promise, without swallowing caller rejection
-        tracked.then(() => undefined, () => undefined);
         outstandingOp = tracked;
         return tracked;
       },
@@ -538,53 +564,58 @@ async function executeTransaction<TResult>(
       callbackFailed = true;
       primaryError = opErr;
     } finally {
-      // F30: Close admission & settle any outstanding admitted operation before COMMIT/ROLLBACK
       admissionOpen = false;
       phase = "settling";
       if (outstandingOp !== null) {
         if (misuseCode === null) misuseCode = "TX_UNSETTLED_OPERATION";
+        txInvalidated = true;
         await outstandingOp.then(() => undefined, () => undefined);
       }
     }
 
-    // Decide COMMIT vs ROLLBACK
-    const mustRollback = callbackFailed || hasSqlFailed || misuseCode !== null || Boolean(options.signal?.aborted);
+    const mustRollback = callbackFailed || txInvalidated || misuseCode !== null || Boolean(options.signal?.aborted);
     if (mustRollback) {
       phase = "rolling_back";
       const rb = await executeControlledRollback(lease.client, () => { destroyConnection = true; });
       phase = rb.confirmed ? "rolled_back" : "failed";
 
       if (callbackFailed) {
-        // Preserve business/primary error; attach safe cleanupFailureCode only if DatabaseError
-        if (rb.cleanupFailureCode && isDatabaseError(primaryError)) {
-          throw primaryError.withCleanupFailure(rb.cleanupFailureCode, rb.confirmed ? "ROLLED_BACK" : "NONE");
+        if (rb.confirmed) {
+          // R12 Case A & B: Confirmed rollback preserves original business error or safe DatabaseError
+          throw isDatabaseError(primaryError)
+            ? attachDatabaseCleanupFailure(primaryError, undefined, "ROLLED_BACK")
+            : primaryError;
         }
-        throw primaryError;
+        // R12 Case C & D: Failed/unconfirmed rollback MUST NOT hide cleanup failure
+        if (isDatabaseError(primaryError)) {
+          throw attachDatabaseCleanupFailure(primaryError, rb.cleanupFailureCode ?? "TX_CLEANUP_FAILED", "NONE");
+        }
+        throw createTxCleanupFailedError("NONE", "rollback", rb.cleanupFailureCode ?? "QUERY_FAILED");
       }
       if (misuseCode !== null) {
         throw createTxMisuseError(misuseCode, rb.confirmed ? "ROLLED_BACK" : "NONE", rb.cleanupFailureCode);
       }
-      if (hasSqlFailed) {
+      if (txInvalidated) {
         throw createTxAbortedError(rb.confirmed ? "ROLLED_BACK" : "NONE", rb.cleanupFailureCode);
       }
       throw createCanceledError("Transaction aborted before COMMIT.", "commit", rb.confirmed ? "ROLLED_BACK" : "NONE", rb.cleanupFailureCode);
     }
 
-    // F34: Execute COMMIT and verify returned PostgreSQL command explicitly
     phase = "committing";
     try {
       const commitRes = await lease.client.query("COMMIT");
       if (commitRes.command === "COMMIT") {
         phase = "committed";
-        return callbackResult!;
-      }
-      if (commitRes.command === "ROLLBACK") {
+        committedConfirmed = true;
+        committedValue = callbackResult!;
+      } else if (commitRes.command === "ROLLBACK") {
         phase = "rolled_back";
         throw createTxAbortedError("ROLLED_BACK");
+      } else {
+        phase = "outcome_unknown";
+        destroyConnection = true;
+        throw createUnknownCommitOutcomeError("Unexpected PostgreSQL command returned for COMMIT.");
       }
-      phase = "outcome_unknown";
-      destroyConnection = true;
-      throw createUnknownCommitOutcomeError("Unexpected PostgreSQL command returned for COMMIT.");
     } catch (commitErr) {
       if (isDatabaseError(commitErr)) throw commitErr;
       const classified = classifyCommitError(commitErr);
@@ -592,16 +623,61 @@ async function executeTransaction<TResult>(
       destroyConnection = true;
       throw classified;
     }
+  } catch (err) {
+    finalError = err;
+    hasFinalError = true;
   } finally {
-    admissionOpen = false;
-    if (phase === "active" || phase === "starting" || phase === "settling") {
-      phase = "closed";
+    // R17: Nested try/finally guarantees pending-op decrement runs exactly once even on cleanup failure
+    let releaseRes: ManagedLeaseReleaseResult = { released: true, unresolved: false };
+    try {
+      admissionOpen = false;
+      if (phase === "active" || phase === "starting" || phase === "settling") {
+        phase = "closed";
+      }
+      if (lease !== undefined) {
+        releaseRes = lease.release(destroyConnection);
+      }
+    } finally {
+      poolMgr.decrementPendingOps();
     }
-    lease?.release(destroyConnection); // Guaranteed idempotent once-release
-    poolMgr.decrementPendingOps();
+
+    if (releaseRes.unresolved) {
+      const code = releaseRes.cleanupFailureCode ?? "TX_CLEANUP_FAILED";
+      if (committedConfirmed) {
+        // R17: Confirmed COMMIT followed by client cleanup failure preserves outcome: "COMMITTED" & retryable: false
+        throw createTxCleanupFailedError("COMMITTED", "commit", code);
+      }
+      if (hasFinalError) {
+        throw isDatabaseError(finalError)
+          ? attachDatabaseCleanupFailure(finalError, code, finalError.outcome)
+          : createTxCleanupFailedError("NONE", "rollback", code);
+      }
+      throw createTxCleanupFailedError("NONE", "lifecycle", code);
+    }
   }
+
+  if (hasFinalError) {
+    throw finalError;
+  }
+  return committedValue!;
 }
 ```
+
+### 9.2.2 Internal Transaction Helper Contract Inventory (`R18`)
+
+| Exact Helper Name | Owner File | Signature | Failure / Side Effects |
+|---|---|---|---|
+| `assertLifecycleReadyForNewTopLevelOp` | `database.service.ts` | `(): void` | Throws `DatabaseError("LIFECYCLE_INVALID_STATE")` if `state !== "ready"`; read-only |
+| `validateTransactionOptions` | `database.transaction.ts` | `(options: TransactionOptions): void` | Rejects unknown `isolationLevel` (`CONFIG_INVALID`) before acquiring client; pure |
+| `buildBeginStatement` | `database.transaction.ts` | `(iso: TransactionIsolationLevel, readOnly: boolean): string` | Closed allowlist mapping only (no interpolation); pure |
+| `observeRejection` / `rejectObserved` | `database.transaction.ts` | `<T>(p: Promise<T>): Promise<T>` / `<T>(e: unknown): Promise<T>` | Attaches noop rejection observer; preserves caller rejection (`R13`) |
+| `executeClientQuery` | `database.query.ts` | `<TRow>(client: PoolClient, sql: string, params?: readonly unknown[], opts?: QueryExecutionOptions): Promise<QueryResult<TRow>>` | Rejects array results (`QUERY_FAILED`) & classifies PG errors |
+| `executeControlledRollback` | `database.transaction.ts` | `(client: PoolClient, onDestroy: () => void): Promise<{ confirmed: boolean; cleanupFailureCode?: DatabaseErrorCode }>` | Verifies `res.command === "ROLLBACK"`; calls `onDestroy()` on unconfirmed/error |
+| `classifyPgError` | `database.errors.ts` | `(raw: unknown, ctx: { phase: DatabaseFailurePhase }): DatabaseError` | Verified SQLSTATE mapping; never exposes raw PG error/cause |
+| `classifyCommitError` | `database.errors.ts` | `(raw: unknown): DatabaseError` | Conservative: only verified PG server rejection yields `ROLLED_BACK`; transport/unknown yields `COMMIT_OUTCOME_UNKNOWN` (`outcome: "UNKNOWN"`, `retryable: false`) |
+| `attachDatabaseCleanupFailure` | `database.errors.ts` | `(primary: DatabaseError, cleanupCode: DatabaseErrorCode | undefined, outcome: TransactionOutcome): DatabaseError` | Returns NEW immutable `DatabaseError`; disables `retryable` if `cleanupCode` set or `outcome !== "ROLLED_BACK"` (`R11`) |
+| `createCanceledError` / `createExecutorExpiredError` / `createTxMisuseError` / `createTxAbortedError` / `createUnknownCommitOutcomeError` / `createTxCleanupFailedError` | `database.errors.ts` | Fixed-message `DatabaseError` factory helpers | Produce `new DatabaseError(DatabaseErrorDetails)` with fixed safe messages & explicit `outcome`/`phase`/`retryable` |
+| `incrementPendingOps` / `decrementPendingOps` | `database.pool.ts` | `(): void` | Bounded non-negative counter; `unresolvedCleanupCount` prevents false shutdown `settled: true` (`R17`) |
 
 > **توضيح حدود الكشف (`F30`):** تضمن هذه الخوارزمية تتبّع أي عملية SQL لا تزال معلّقة عند انتهاء الـ callback ورفض أي استخدام متأخر لـ `txExecutor`؛ أما عملية SQL غير منتظَرة اكتملت بنجاح قبل رجوع الـ callback فقد لا يمكن تمييزها عن العملية المنتظَرة.
 
@@ -655,7 +731,7 @@ sequenceDiagram
     Tx-->>Op: return businessResult
 ```
 
-#### Diagram 05 — Failed Transaction Sequence
+#### Diagram 05 — Failed Transaction Sequence (`R12`, `R15`)
 
 ```mermaid
 sequenceDiagram
@@ -670,29 +746,32 @@ sequenceDiagram
     Op->>Tx: tx.query(SQL_1)
     Tx->>PG: SQL_1
     PG-->>Tx: SQL Error (e.g. 23505 / 40P01)
-    Tx-->>Op: Reject with DatabaseError (hasSqlFailed = true)
-    Op-->>Tx: Callback rejects (or throws business error)
-    Tx->>PG: ROLLBACK
-    alt Rollback Succeeds
+    Tx-->>Op: Reject with DatabaseError (txInvalidated = true)
+    Op-->>Tx: Callback rejects (DatabaseError or Business Error)
+    Tx->>PG: ROLLBACK (executeControlledRollback)
+    alt Rollback Confirmed (command === "ROLLBACK")
         PG-->>Tx: ROLLBACK OK
         Tx->>Pool: lease.release(false)
-        Tx-->>Op: Propagate Primary Error (outcome: ROLLED_BACK)
-    else Rollback Fails / Connection Lost
-        PG-->>Tx: Rollback Error
+        Tx-->>Op: Propagate Primary Error (Business Error or DatabaseError outcome: ROLLED_BACK)
+    else Rollback Fails / Unconfirmed
+        PG-->>Tx: Rollback Error / Unexpected Command
         Tx->>Pool: lease.release(true) [Destroy Client]
-        Tx-->>Op: Propagate Primary Error + rollbackError diagnostic
+        Tx-->>Op: DatabaseError with cleanupFailureCode (or TX_CLEANUP_FAILED after Business Error; outcome: NONE)
     end
 ```
 
-#### Diagram 06 — Unknown Commit Outcome
+#### Diagram 06 — Unknown Commit Outcome & Command Verification (`R14`)
 
 ```mermaid
 flowchart TD
-    SendCommit["Send COMMIT to PostgreSQL"] --> CommitErr{"Error During COMMIT?"}
-    CommitErr -->|No| Committed["outcome = COMMITTED -> release(false) -> return result"]
-    CommitErr -->|Yes| CheckKind{"Explicit PG Rejection (e.g. 40001 / Deferred Constraint)?"}
-    CheckKind -->|Yes| Rejected["outcome = ROLLED_BACK -> release(true) -> throw DatabaseError (retryable only if caller policy permits)"]
-    CheckKind -->|No: Connection Drop / Socket Reset / Timeout| Unknown["outcome = UNKNOWN -> release(true) [Destroy Client] -> throw DatabaseError(COMMIT_OUTCOME_UNKNOWN, retryable: false)"]
+    Start["Dispatch COMMIT to PostgreSQL"] --> Result{"Driver promise resolved?"}
+    Result -->|Yes| Cmd{"Returned commitRes.command"}
+    Cmd -->|COMMIT| Committed["outcome = COMMITTED -> release(false) -> return result"]
+    Cmd -->|ROLLBACK| RolledBack["outcome = ROLLED_BACK -> release(false) -> throw TX_ABORTED"]
+    Cmd -->|Unexpected| UnknownRes["outcome = UNKNOWN -> release(true) [Destroy] -> throw COMMIT_OUTCOME_UNKNOWN (retryable: false)"]
+    Result -->|No| Rej{"Verified explicit PostgreSQL rejection?"}
+    Rej -->|Yes| ConfirmedRej["outcome = ROLLED_BACK -> release(true) -> throw classified DatabaseError"]
+    Rej -->|No: Transport / Socket / Unknown| UnknownErr["outcome = UNKNOWN -> release(true) [Destroy] -> throw COMMIT_OUTCOME_UNKNOWN (retryable: false)"]
 ```
 
 ### 9.4 Nested Transactions, Cross-Module Transactions & Retry Policy
@@ -782,15 +861,78 @@ flowchart TD
     NextOrFail -->|No| Unlock["6. Verify pg_advisory_unlock === true (else Destroy Client) -> Return MigrationRunResult"]
 ```
 
+- **حدود ضمان الذرية وقواعد SQL الترحيلات في `V1` (`R19`):** يضمن المشغّل ذرية تغييرات المخطط مع إدراج سجل `erp_infrastructure.schema_migrations` **فقط للترحيلات المعاملاتية المدعومة التي تحفظ حدود المعاملة المملوكة للمشغّل**. يُحظر في SQL الترحيلات العادية تضمين أوامر تحكم معاملات قابلة للتنفيذ (`BEGIN`, `START TRANSACTION`, `COMMIT`, `END`, `ROLLBACK`, `ABORT`, `PREPARE TRANSACTION`, `COMMIT/ROLLBACK PREPARED`, `SAVEPOINT`) أو تعديل `erp_infrastructure.schema_migrations` أو تعديلات جلسة دائمة؛ دون الادعاء بأن فحصًا نصيًا مثل `sql.includes("COMMIT")` أو تقسيمًا بـ `;` يمثّل محلّل SQL موثوقًا (بل يُفرض هذا الحد عبر كتابة الموديولات الموثوقة والمراجعة الهندسية واختبارات PostgreSQL الحقيقية والتحقق من نتيجة `commitRes.command === "COMMIT"`). كما تُرفض أي جملة DDL غير معاملاتية في PostgreSQL دون سقوط صامت إلى وضع غير معاملاتي.
 - **أمان القفل الاستشاري (`§85`):** يجب التحقق صراحةً من أن `SELECT pg_advisory_unlock(1919442001, 50701)` أعاد `true`؛ إذا أعاد `false` أو رمى خطأً، يُدمّر الاتصال عبر `lease.release(true)` فورًا حتى لا يعود اتصال مقيّد بقفل إلى الـ Pool.
-- **خوارزمية `getStatus(definitions)` للقراءة فقط (`F45`):**
-  1. التحقق من حالة دورة الحياة وصلاحية `definitions` (بما فيها رفض `transactional: false` والدورات والتكرارات).
-  2. الاستحواذ على اتصال مقيد عبر `acquireClient()`.
-  3. قراءة `SELECT module_id, migration_id, checksum_sha256, applied_at FROM erp_infrastructure.schema_migrations` **دون إنشاء أي مخطط أو جدول** (`Strictly Read-Only`).
-  4. إذا أعادت PostgreSQL رمز `42P01` (`undefined_table` — جدول السجل غير موجود بعد)، تُرجع جميع التعريفات الصالحة بحالة `"pending"`؛ **أما أخطاء الصلاحيات (`42501`) أو الاتصال فلا تُبتلع بل تُرمى كـ `DatabaseError`**.
-  5. التحقق من تطابق البصمة (`Fingerprint v1`) لكل ترحيل مطبّق ورفض أي تعارض بـ `MIGRATION_FAILED`.
-  6. تحرير الاتصال بأمان وإرجاع قائمة `MigrationStatusEntry[]` مرتّبة حتميًا (مع التنويه بأن النتيجة تمثّل لقطة لحظية عند القراءة).
-- **مصفوفة أعطال الترحيل (`§87`):** فشل التحقق/التكرار/الدورة/`transactional: false` → لا يُنفّذ أي SQL؛ تعارض القفل أو البصمة أو الصلاحية → يتوقف فورًا دون تنفيذ المعلّق؛ فشل SQL أو إدراج السجل داخل المعاملة → `ROLLBACK` ذري كامل؛ `COMMIT_OUTCOME_UNKNOWN` → إيقاف فوري بلا إعادة تشغيل تلقائية وإحالة للمراجعة التشغيلية؛ فشل `pg_advisory_unlock` → تدمير الاتصال (`release(true)`).
+- **خوارزمية `getStatus(definitions)` للقراءة فقط مع تنظيف الموارد الكامل (`F45`, `R20`):**
+
+```typescript
+async function getMigrationStatus(
+  poolMgr: DatabasePoolManager,
+  definitions: readonly MigrationDefinition[]
+): Promise<readonly MigrationStatusEntry[]> {
+  assertLifecycleReadyForNewTopLevelOp();
+  const validated = validateDefinitions(definitions); // rejects invalid IDs, transactional: false, cycles, duplicates
+  if (!validated.ok) throw validated.error;
+
+  poolMgr.incrementPendingOps();
+  let lease: ManagedClientLease | undefined;
+  let destroyConnection = false;
+  let result: readonly MigrationStatusEntry[] | undefined;
+  let primaryError: unknown = undefined;
+  let hasPrimaryError = false;
+
+  try {
+    lease = await poolMgr.acquireClient();
+    // Strictly Read-Only: NEVER creates schema or table
+    let rows: readonly HistoryRow[];
+    try {
+      const res = await lease.client.query<HistoryRow>(
+        "SELECT module_id, migration_id, checksum_sha256, applied_at FROM erp_infrastructure.schema_migrations;"
+      );
+      rows = res.rows;
+    } catch (readErr) {
+      const classified = classifyPgError(readErr, { phase: "migration" });
+      if (classified.sqlState === "42P01" || classified.sqlState === "3F000") {
+        // Confirmed missing table or schema -> all valid definitions are pending
+        rows = [];
+      } else {
+        // Never swallow 42501 permission errors or connection failures
+        if (classified.code === "CONNECTION_FAILED") destroyConnection = true;
+        throw classified;
+      }
+    }
+    // Verify fingerprints & applied-dependency consistency; build deterministic snapshot
+    result = reconcileStatusSnapshot(definitions, rows);
+  } catch (err) {
+    primaryError = err;
+    hasPrimaryError = true;
+  } finally {
+    // R17 & R20: Guaranteed cleanup on ALL branches (error, fingerprint mismatch, or success)
+    let releaseRes: ManagedLeaseReleaseResult = { released: true, unresolved: false };
+    try {
+      if (lease !== undefined) {
+        releaseRes = lease.release(destroyConnection);
+      }
+    } finally {
+      poolMgr.decrementPendingOps();
+    }
+    if (releaseRes.unresolved) {
+      const code = releaseRes.cleanupFailureCode ?? "TX_CLEANUP_FAILED";
+      if (hasPrimaryError) {
+        throw isDatabaseError(primaryError)
+          ? attachDatabaseCleanupFailure(primaryError, code, primaryError.outcome)
+          : createTxCleanupFailedError("NONE", "migration", code);
+      }
+      throw createTxCleanupFailedError("NONE", "migration", code);
+    }
+  }
+
+  if (hasPrimaryError) throw primaryError;
+  return result!;
+}
+```
+
+- **مصفوفة أعطال الترحيل (`§87`, `R19`):** فشل التحقق/التكرار/الدورة/`transactional: false` → لا يُنفّذ أي SQL؛ تعارض القفل أو البصمة أو الصلاحية → يتوقف فورًا دون تنفيذ المعلّق؛ فشل SQL أو إدراج السجل داخل المعاملة → `ROLLBACK` ذري كامل؛ `COMMIT` يعيد `"ROLLBACK"` أو أمرًا غير متوقع أو `COMMIT_OUTCOME_UNKNOWN` → إيقاف فوري بلا إعادة تشغيل تلقائية وإحالة للمراجعة التشغيلية؛ فشل `pg_advisory_unlock` → تدمير الاتصال (`release(true)`).
 - **سياسة التراجع والتوقيت:** ترحيلات أمامية فقط (`Forward-Only`) في `V1`؛ وتُنفّذ في الإنتاج كخطوة نشر صريحة منفصلة، وليس تلقائيًا عند كل إقلاع.
 
 ---
@@ -911,6 +1053,7 @@ export type DatabaseErrorCode =
   | "TX_ABORTED"
   | "TX_CONCURRENT_OPERATION"
   | "TX_UNSETTLED_OPERATION"
+  | "TX_CLEANUP_FAILED"
   | "COMMIT_OUTCOME_UNKNOWN"
   | "MIGRATION_FAILED";
 
@@ -927,11 +1070,24 @@ export type DatabaseFailurePhase =
   | "migration"
   | "health";
 
+export interface DatabaseErrorDetails {
+  readonly code: DatabaseErrorCode;
+  readonly message: string;
+  readonly sqlState?: string;
+  readonly constraintName?: string;
+  readonly retryable: boolean;
+  readonly outcome: TransactionOutcome;
+  readonly phase?: DatabaseFailurePhase;
+  readonly cleanupFailureCode?: DatabaseErrorCode;
+}
+
 /**
- * Public DatabaseError contract (F36): NEVER exposes raw PG/driver errors, raw `cause`,
+ * Public DatabaseError contract (F36, R11, R12): NEVER exposes raw PG/driver errors, raw `cause`,
  * raw SQL, parameter values, credentials, or stack-embedded secrets as public properties.
  */
 export class DatabaseError extends Error {
+  constructor(details: DatabaseErrorDetails);
+
   readonly code: DatabaseErrorCode;
   readonly sqlState?: string;
   /** Internal module-visible constraint identifier only; MUST NOT be exposed directly in public HTTP responses. */
@@ -1195,7 +1351,11 @@ export async function executeAtomicTwoStepOperation(
 | `TC-DB-TX-03` | `G05-COMP-06` | Swallowed SQL error inside callback | `tx.query()` fails (`23505`), callback catches & returns `"ok"` | Infrastructure forces `ROLLBACK` and rejects `TX_ABORTED` | 0 rows persisted; `release(false)` | Integration |
 | `TC-DB-TX-04` | `G05-COMP-06` | Reuse expired `TransactionExecutor` | Capture `tx`, call `tx.query()` after `transaction()` resolves | Rejects `TX_EXECUTOR_EXPIRED` | Pool untouched | Unit |
 | `TC-DB-TX-05` | `G05-COMP-06` | Failure before `BEGIN` | Invalid `isolationLevel` or `BEGIN` error | Callback NEVER invoked; error propagated | Client destroyed (`release(true)`) if acquired | Unit |
-| `TC-DB-TX-06` | `G05-COMP-06` | Rollback failure preserves primary error (`F33`, `F36`) | Callback fails AND mocked `ROLLBACK` rejects | Primary error propagated with `cleanupFailureCode` (NO raw `rollbackError`/`cause` exposed), `outcome: "NONE"` | Client destroyed (`release(true)`) | Unit |
+| `TC-DB-TX-06` | `G05-COMP-06` | Rollback failure preserves primary classification (`F33`, `F36`, `R11`, `R12`) | (a) `DatabaseError` + failed `ROLLBACK`; (b) Business error + failed `ROLLBACK` | (a) New immutable `DatabaseError` via `attachDatabaseCleanupFailure` with `cleanupFailureCode`, `outcome: "NONE"`; (b) `DatabaseError("TX_CLEANUP_FAILED", outcome: "NONE", retryable: false)` | Client destroyed (`release(true)`); zero raw error exposure | Unit |
+| `TC-DB-TX-13` | `G05-COMP-06` | Dropped early-rejected promises (`R13`) | Fire-and-forget `tx.query()` when expired, canceled, or concurrent | Internally observed via `rejectObserved` (no `UnhandledPromiseRejection`); caller awaiting still receives rejection; tx invalidated | Pending ops `0` | Unit |
+| `TC-DB-TX-14` | `G05-COMP-06` | Confirmed `COMMIT` followed by client release failure (`R17`) | `COMMIT` returns `"COMMIT"`, then `lease.release()` reports `unresolved: true` | Throws `DatabaseError("TX_CLEANUP_FAILED", outcome: "COMMITTED", retryable: false)`; `decrementPendingOps()` runs once; shutdown cannot report `settled: true` while unresolved | Unresolved lease tracked | Unit |
+| `TC-DB-MIG-09` | `G05-COMP-07` | Migration authoring policy vs quoted `"COMMIT"` (`R19`) | (a) SQL literal `INSERT ... VALUES ('COMMIT')` & comment `-- ROLLBACK`; (b) Unsupported nontransactional DDL inside tx | (a) Succeeds normally without false-positive rejection; (b) PostgreSQL rejects inside tx, rolls back cleanly, history NOT recorded | Lock released; client clean | Integration |
+| `TC-DB-MIG-10` | `G05-COMP-07` | `getStatus()` cleanup on error & fingerprint mismatch (`R20`) | `getStatus()` fails with `42501` permission error or checksum mismatch, and when `lease.release()` fails | Client released via nested `try/finally` and `decrementPendingOps()` runs exactly once; cleanup failure attaches `cleanupFailureCode` without masking primary error | Pending ops `0`; zero leaked clients | Unit |
 | `TC-DB-TX-07` | `G05-COMP-06` | Connection drop during `COMMIT` | Mock socket reset (`08006`) during `COMMIT` | Rejects `COMMIT_OUTCOME_UNKNOWN`, `outcome: "UNKNOWN"`, `retryable: false` | Client destroyed (`release(true)`) | Unit |
 | `TC-DB-TX-08` | `G05-COMP-06` | Concurrent overlapping query inside tx (`F30`) | Start 2 overlapping `tx.query()` calls without awaiting 1st | 2nd rejects `TX_CONCURRENT_OPERATION`; 1st settles; tx rolled back, NOT committed | `release(false)` once | Integration |
 | `TC-DB-TX-09` | `G05-COMP-06` | Callback returns while SQL still outstanding (`F30`) | Fire `tx.query()` without `await` and return `"done"` | Admission closes, query settles (no unhandled rejection), tx rolled back, rejects `TX_UNSETTLED_OPERATION` | 0 rows persisted; `release(false)` | Integration |

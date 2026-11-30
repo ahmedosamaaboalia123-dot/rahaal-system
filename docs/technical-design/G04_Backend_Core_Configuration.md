@@ -8,13 +8,13 @@
 | **Project** | Rahaal System — Reusable ERP Architecture |
 | **Repository** | `rahaal-system` (`https://github.com/ahmedosamaaboalia123-dot/rahaal-system`) |
 | **Group ID** | `G04` |
-| **Version** | `1.1` *(Revision 1.1: تصحيحات `F19`–`F29` و`F37` — توافق `NODE_ENV=test` وحماية تعارض بيئة الإنتاج وتقييد `trustProxy` وأهلية ملفات النشر في `V1` وعقود الدوال الداخلية ورفض مفاتيح `overrides` المجهولة وإصلاح أمثلة JSON وتحييد الهوية الافتراضية وحماية عدم تجميد مدخلات المستدعي)* |
+| **Version** | `1.2` *(Revision 1.2: تصحيحات `R05`–`R10` — إضافة مرحلة تحضير المدخلات الآمنة `prepareConfigurationInput` عبر واصفات الخصائص، إكمال مدخلات `validateCrossFieldRules`، ضمان ملكية مصفوفة الموديولات عند التجميد، إزالة علامات `!` عبر `assembleValidatedConfig`، وتحصين حدود `OperationResult`)* |
 | **Project Stage** | Technical Design (`Stage 02 — In Progress`) |
 | **Status** | `Draft — Pending Owner Review` |
 | **Primary Architecture** | [Final_Backend_Architecture_Report_Updated.md](../backend-structure-plan/Final_Backend_Architecture_Report_Updated.md) |
 | **Engineering Standards** | [G01 — Technology & Engineering Standards](./G01_Technology_And_Engineering_Standards.md) *(Version `1.1` — `Draft — Pending Owner Approval`)* |
 | **Development Conventions** | [G02 — Project Structure & Development Conventions](./G02_Project_Structure_And_Development_Conventions.md) *(Version `1.1` — `Draft — Pending Owner Approval`)* |
-| **Shared Resources Design** | [G03 — Backend Shared Resources](./G03_Backend_Shared_Resources.md) *(Version `1.1` — `Draft — Pending Owner Review`, `Not Implemented`)* |
+| **Shared Resources Design** | [G03 — Backend Shared Resources](./G03_Backend_Shared_Resources.md) *(Version `1.2` — `Draft — Pending Owner Review`, `Not Implemented`)* |
 | **Supporting Historical Reference** | [Backend_Technical_Inventory_Grouped_V1_Renumbered.md](../backend-structure-plan/Backend_Technical_Inventory_Grouped_V1_Renumbered.md) (`BE-C003`, `BE-C038`) |
 | **Target Source Directory** | `src/core/config/` |
 | **Primary Consumer** | `G09` — Application Bootstrap (`src/core/bootstrap.ts`) |
@@ -483,7 +483,8 @@ export type ConfigurationErrorCode =
   | "UNSUPPORTED_IN_V1"
   | "UNKNOWN_OVERRIDE_KEY"
   | "CROSS_FIELD_CONFLICT"
-  | "UNSAFE_OVERRIDE";
+  | "UNSAFE_OVERRIDE"
+  | "INTERNAL_INVARIANT_VIOLATION";
 
 export interface ConfigurationValidationIssue {
   /** Logical configuration field path (e.g. "http.port", "databaseInput.connectionUrl"). */
@@ -590,87 +591,179 @@ export function createSafeConfigDiagnosticSummary(
 
 ### 9.1 Loading Algorithm
 
-#### Diagram 04 — Configuration Processing Flow
+#### Diagram 04 — Configuration Processing Flow (`R05`–`R10`)
 
 ```mermaid
 flowchart TD
-    Start["Input: ConfigurationLoadInput (env?, overrides?)"] --> ResolveEnv["Step 1: Resolve Raw Env Map (input.env ?? process.env)"]
-    ResolveEnv --> EnvFirst["Step 2: Resolve & Validate environment First (APP_ENV -> NODE_ENV -> default)"]
+    Start["Input: rawInput (ConfigurationLoadInput?)"] --> Prep["Step 1: prepareConfigurationInput(rawInput) — Descriptor-Based Own-Property Inspection (R05/R06)"]
+    Prep --> PrepOk{"Preparation ok?"}
+    PrepOk -->|No| PrepFail["Return { ok: false, error } (No Getter/Proxy Leak — R10)"]
+    PrepOk -->|Yes| EnvFirst["Step 2: Resolve environment & nodeEnvironment Marker"]
     EnvFirst --> LoadDefaults["Step 3: Resolve Safe Env-Aware Defaults"]
-    LoadDefaults --> ParseAll["Step 4: Resolve Precedence & Parse All Remaining Fields (Accumulate Issues)"]
-    ParseAll --> CrossVal["Step 5: Run Cross-Field & Production Security Validation"]
+    LoadDefaults --> ParseAll["Step 4: Resolve & Parse All Fields from Prepared Containers (Accumulate Issues)"]
+    ParseAll --> CrossVal["Step 5: validateCrossFieldRules(CrossFieldValidationInput) (R07)"]
     CrossVal --> HasIssues{"issues.length > 0?"}
-    HasIssues -->|Yes| Fail["Build Secret-Safe ConfigurationError -> Return { ok: false, error }"]
-    HasIssues -->|No| Freeze["Step 6: Assemble ApplicationConfig & Deep-Freeze Snapshot"]
-    Freeze --> Success["Return { ok: true, value: frozenConfig }"]
+    HasIssues -->|Yes| Fail["Return { ok: false, error: ConfigurationError }"]
+    HasIssues -->|No| Complete["Step 6: assembleValidatedConfig(parsed) — Type-Safe Completeness & Owned Copy (R08/R09)"]
+    Complete --> CompOk{"Complete?"}
+    CompOk -->|No| InvFail["Return { ok: false, error: INTERNAL_INVARIANT_VIOLATION }"]
+    CompOk -->|Yes| Freeze["Step 7: deepFreezeApplicationConfig(ownedConfig) -> Return { ok: true, value }"]
 ```
 
-#### الخوارزمية الفعلية الحتمية (Pseudocode)
+#### الخوارزمية المعيارية الحتمية (`R05`–`R10`)
 
 ```typescript
+type NodeEnvironmentMarker = ApplicationEnvironment | "missing" | "invalid";
+type DatabaseUrlValidationState = "missing" | "invalid" | "valid";
+
+interface PreparedEnvironmentInput {
+  readonly APP_ENV?: unknown;
+  readonly NODE_ENV?: unknown;
+  readonly APP_DEPLOYMENT_PROFILE?: unknown;
+  readonly APP_NAME?: unknown;
+  readonly APP_SERVICE_NAME?: unknown;
+  readonly HTTP_HOST?: unknown;
+  readonly HTTP_PORT?: unknown;
+  readonly HTTP_TRUST_PROXY?: unknown;
+  readonly LOG_LEVEL?: unknown;
+  readonly APP_ENABLED_MODULES?: unknown;
+  readonly DATABASE_URL?: unknown;
+  readonly DATABASE_SSL?: unknown;
+  readonly DATABASE_SCHEMA?: unknown;
+  readonly API_ENGINE_PROFILE?: unknown;
+}
+
+interface PreparedApplicationOverrides {
+  readonly environment?: unknown;
+  readonly deploymentProfile?: unknown;
+  readonly applicationName?: unknown;
+  readonly serviceName?: unknown;
+  readonly http?: { readonly host?: unknown; readonly port?: unknown; readonly trustProxy?: unknown };
+  readonly logging?: { readonly level?: unknown };
+  readonly modules?: { readonly enabled?: readonly unknown[] };
+  readonly databaseInput?: { readonly connectionUrl?: unknown; readonly sslEnabled?: unknown; readonly schema?: unknown };
+  readonly apiEngineInput?: { readonly configProfile?: unknown };
+}
+
+interface PreparedConfigurationInput {
+  readonly env: PreparedEnvironmentInput;
+  readonly overrides: PreparedApplicationOverrides;
+}
+
+interface CrossFieldValidationInput {
+  readonly environment: ApplicationEnvironment | undefined;
+  readonly nodeEnvironment: NodeEnvironmentMarker;
+  readonly deploymentProfile: DeploymentProfile | undefined;
+  readonly httpTrustProxy: boolean | undefined;
+  readonly databaseSslEnabled: boolean | undefined;
+  readonly databaseUrlState: DatabaseUrlValidationState;
+  readonly issues: ConfigurationValidationIssue[];
+}
+
+interface ParsedApplicationConfig {
+  readonly environment: ApplicationEnvironment | undefined;
+  readonly deploymentProfile: DeploymentProfile | undefined;
+  readonly applicationName: string | undefined;
+  readonly serviceName: string | undefined;
+  readonly httpHost: string | undefined;
+  readonly httpPort: number | undefined;
+  readonly httpTrustProxy: boolean | undefined;
+  readonly logLevel: LogLevel | undefined;
+  readonly enabledModules: readonly string[] | undefined;
+  readonly dbConnectionUrl: string | undefined;
+  readonly dbSslEnabled: boolean | undefined;
+  readonly dbSchema: string | undefined;
+  readonly apiEngineProfile: string | undefined;
+}
+
 function loadApplicationConfig(
-  input: ConfigurationLoadInput = {}
+  rawInput: ConfigurationLoadInput = {}
 ): OperationResult<ApplicationConfig, ConfigurationError> {
-  const issues: ConfigurationValidationIssue[] = [];
-  const rawEnv: RawEnvironmentMap = input.env ?? process.env;
-  const overrides: ApplicationConfigOverrides = input.overrides ?? {};
+  try {
+    // Phase 0 (R05/R06): Safe descriptor-based input container preparation (no raw property reads)
+    const preparedResult = prepareConfigurationInput(rawInput);
+    if (!preparedResult.ok) {
+      return preparedResult;
+    }
+    const { env: preparedEnv, overrides: preparedOverrides } = preparedResult.value;
+    const issues: ConfigurationValidationIssue[] = [];
 
-  // Phase 1: Resolve `environment` first because defaults & production rules depend on it
-  const resolvedEnvironment = resolveEnvironmentField(overrides, rawEnv, issues);
-  const effectiveEnv: ApplicationEnvironment = resolvedEnvironment ?? "development";
-  const defaults = getSafeDefaultsForEnvironment(effectiveEnv);
+    // Phase 1 (R07): Resolve NODE_ENV marker & application environment
+    const nodeEnvironment = resolveNodeEnvironmentMarker(preparedEnv.NODE_ENV, issues);
+    const resolvedEnvironment = resolveEnvironmentField(preparedOverrides, preparedEnv, nodeEnvironment, issues);
+    const effectiveEnv: ApplicationEnvironment = resolvedEnvironment ?? "development";
+    const defaults = getSafeDefaultsForEnvironment(effectiveEnv);
 
-  // Phase 2: Resolve and parse each independent field (do not short-circuit on first error)
-  const deploymentProfile = resolveDeploymentProfile(overrides, rawEnv, effectiveEnv, defaults, issues);
-  const applicationName = resolveBoundedString("applicationName", "APP_NAME", overrides.applicationName, rawEnv.APP_NAME, defaults.applicationName, 64, issues);
-  const serviceName = resolveBoundedString("serviceName", "APP_SERVICE_NAME", overrides.serviceName, rawEnv.APP_SERVICE_NAME, defaults.serviceName, 64, issues);
+    // Phase 2: Resolve & parse all fields from safely prepared containers
+    const deploymentProfile = resolveDeploymentProfile(preparedOverrides, preparedEnv, effectiveEnv, defaults, issues);
+    const applicationName = resolveBoundedString("applicationName", "APP_NAME", preparedOverrides.applicationName, preparedEnv.APP_NAME, defaults.applicationName, 64, issues);
+    const serviceName = resolveBoundedString("serviceName", "APP_SERVICE_NAME", preparedOverrides.serviceName, preparedEnv.APP_SERVICE_NAME, defaults.serviceName, 64, issues);
+    const httpHost = resolveHostString(preparedOverrides.http?.host, preparedEnv.HTTP_HOST, defaults.httpHost, issues);
+    const httpPort = resolveHttpPort(preparedOverrides.http?.port, preparedEnv.HTTP_PORT, effectiveEnv, defaults.httpPort, issues);
+    const httpTrustProxy = resolveStrictBoolean("http.trustProxy", "HTTP_TRUST_PROXY", preparedOverrides.http?.trustProxy, preparedEnv.HTTP_TRUST_PROXY, defaults.httpTrustProxy, issues);
+    const logLevel = resolveLogLevel(preparedOverrides.logging?.level, preparedEnv.LOG_LEVEL, defaults.logLevel, issues);
+    const enabledModules = resolveEnabledModules(preparedOverrides.modules?.enabled, preparedEnv.APP_ENABLED_MODULES, issues);
+    const dbUrlOutcome = resolveDatabaseUrlWithState(preparedOverrides.databaseInput?.connectionUrl, preparedEnv.DATABASE_URL, effectiveEnv, issues);
+    const dbSslEnabled = resolveStrictBoolean("databaseInput.sslEnabled", "DATABASE_SSL", preparedOverrides.databaseInput?.sslEnabled, preparedEnv.DATABASE_SSL, defaults.databaseSslEnabled, issues);
+    const dbSchema = resolveOptionalSqlIdentifier(preparedOverrides.databaseInput?.schema, preparedEnv.DATABASE_SCHEMA, issues);
+    const apiEngineProfile = resolveSlugField("apiEngineInput.configProfile", "API_ENGINE_PROFILE", preparedOverrides.apiEngineInput?.configProfile, preparedEnv.API_ENGINE_PROFILE, defaults.apiEngineProfile, issues);
 
-  const httpHost = resolveHostString(overrides.http?.host, rawEnv.HTTP_HOST, defaults.httpHost, issues);
-  const httpPort = resolveHttpPort(overrides.http?.port, rawEnv.HTTP_PORT, effectiveEnv, defaults.httpPort, issues);
-  const httpTrustProxy = resolveStrictBoolean("http.trustProxy", "HTTP_TRUST_PROXY", overrides.http?.trustProxy, rawEnv.HTTP_TRUST_PROXY, defaults.httpTrustProxy, issues);
+    // Phase 3 (R07): Cross-field validation with complete required inputs (mutates `issues` in deterministic order)
+    validateCrossFieldRules({
+      environment: resolvedEnvironment,
+      nodeEnvironment,
+      deploymentProfile,
+      httpTrustProxy,
+      databaseSslEnabled: dbSslEnabled,
+      databaseUrlState: dbUrlOutcome.state,
+      issues,
+    });
 
-  const logLevel = resolveLogLevel(overrides.logging?.level, rawEnv.LOG_LEVEL, defaults.logLevel, issues);
-  const enabledModules = resolveEnabledModules(overrides.modules?.enabled, rawEnv.APP_ENABLED_MODULES, issues);
+    // Phase 4: Atomic publication — reject accumulated validation issues
+    if (issues.length > 0) {
+      return { ok: false, error: createConfigurationError(issues) };
+    }
 
-  const dbConnectionUrl = resolveDatabaseUrl(overrides.databaseInput?.connectionUrl, rawEnv.DATABASE_URL, effectiveEnv, issues);
-  const dbSslEnabled = resolveStrictBoolean("databaseInput.sslEnabled", "DATABASE_SSL", overrides.databaseInput?.sslEnabled, rawEnv.DATABASE_SSL, defaults.databaseSslEnabled, issues);
-  const dbSchema = resolveOptionalSqlIdentifier(overrides.databaseInput?.schema, rawEnv.DATABASE_SCHEMA, issues);
+    // Phase 5 (R08/R09): Type-safe completeness verification & newly owned assembly (ZERO non-null `!` assertions)
+    const assembled = assembleValidatedConfig({
+      environment: resolvedEnvironment,
+      deploymentProfile,
+      applicationName,
+      serviceName,
+      httpHost,
+      httpPort,
+      httpTrustProxy,
+      logLevel,
+      enabledModules,
+      dbConnectionUrl: dbUrlOutcome.value,
+      dbSslEnabled,
+      dbSchema,
+      apiEngineProfile,
+    });
+    if (!assembled.ok) {
+      return assembled;
+    }
 
-  const apiEngineProfile = resolveSlugField("apiEngineInput.configProfile", "API_ENGINE_PROFILE", overrides.apiEngineInput?.configProfile, rawEnv.API_ENGINE_PROFILE, defaults.apiEngineProfile, issues);
-
-  // Phase 3: Cross-field validation (only when prerequisite fields parsed cleanly)
-  validateCrossFieldRules({
-    environment: resolvedEnvironment,
-    deploymentProfile,
-    databaseSslEnabled: dbSslEnabled,
-    databaseUrlPresent: dbConnectionUrl !== undefined,
-    issues,
-  });
-
-  // Phase 4: Atomic publication — NEVER return a partial ApplicationConfig
-  if (issues.length > 0) {
-    return { ok: false, error: createConfigurationError(issues) };
+    // Phase 6 (R08): Freeze exclusively loader-owned output structures
+    return { ok: true, value: deepFreezeApplicationConfig(assembled.value) };
+  } catch {
+    // R10: Controlled public OperationResult boundary — never leak raw exceptions
+    return {
+      ok: false,
+      error: createConfigurationError([{
+        field: "configuration",
+        code: "INTERNAL_INVARIANT_VIOLATION",
+        message: "Unexpected configuration processing failure.",
+        source: "override",
+      }]),
+    };
   }
-
-  const config: ApplicationConfig = deepFreezeApplicationConfig({
-    environment: resolvedEnvironment!,
-    deploymentProfile: deploymentProfile!,
-    applicationName: applicationName!,
-    serviceName: serviceName!,
-    http: { host: httpHost!, port: httpPort!, trustProxy: httpTrustProxy! },
-    logging: { level: logLevel! },
-    modules: { enabled: enabledModules! },
-    databaseInput: {
-      connectionUrl: dbConnectionUrl,
-      sslEnabled: dbSslEnabled!,
-      schema: dbSchema,
-    },
-    apiEngineInput: { configProfile: apiEngineProfile! },
-  });
-
-  return { ok: true, value: config };
 }
 ```
+
+- **عقد `prepareConfigurationInput(rawInput: unknown)` (`R05`, `R06`):** يتحقق من أن `rawInput` كائن سجل صالح عبر `isPlainRecord` (`G03`)، ويفحص مفاتيح `rawInput` و`overrides` عبر `Reflect.ownKeys` و`Object.getOwnPropertyDescriptor` داخل `try/catch`: يرفض مفاتيح `Symbol` والمفاتيح المجهولة (`UNKNOWN_OVERRIDE_KEY`) والمفاتيح المحظورة (`__proto__`/`constructor`/`prototype` → `UNSAFE_OVERRIDE`) والخصائص غير القابلة للعد و`getters`/`setters` (`UNSAFE_OVERRIDE`)، ويفحص مصفوفة `overrides.modules.enabled` بفحص `Array.isArray` مع واصف كل فهرس (رفض المصفوفات المتفرقة `Sparse` والـ getters) ونسخها في مصفوفة جديدة. أما `env` (سواء `process.env` أو كائن محقون) فيُقرأ فقط للمفاتيح الـ 14 المعروفة عبر `Object.getOwnPropertyDescriptor` دون رفض متغيرات نظام التشغيل الأخرى.
+- **عقد `assembleValidatedConfig(parsed: ParsedApplicationConfig)` (`R08`, `R09`):** يتحقق صراحةً (`if (parsed.environment === undefined || ... )`) من وجود جميع الحقول الإلزامية دون استخدام `!`؛ إن فشل أي ثابت داخلي يُرجع `INTERNAL_INVARIANT_VIOLATION`، وإلا يبني كائنات متداخلة جديدة ومصفوفة جديدة `[...parsed.enabledModules]` مملوكة حصريًا للـ Loader.
+- **عقد `deepFreezeApplicationConfig(config: ApplicationConfig): ApplicationConfig` (`R08`):** شرطها المسبق أن الكائن وكائناته ومصفوفاته مملوكة حصريًا للـ Loader؛ تجمّد `config.modules.enabled` ثم الكائنات الفرعية الخمسة (`http`, `logging`, `modules`, `databaseInput`, `apiEngineInput`) ثم الجذر `config` دون لمس أي كائن يملكه المستدعي.
 
 ### 9.2 Source Resolution & Merge Semantics
 
@@ -1060,7 +1153,10 @@ flowchart LR
 | `TC-IMM-01` | State & Immutability (`F29`) | Valid `loadApplicationConfig({ env, overrides })` with caller-owned objects/arrays | Output is frozen (`Object.isFrozen(value)` & nested); **caller-owned `env`, `overrides`, and `overrides.modules.enabled` remain unfrozen & unmutated**, and mutating caller array afterwards does NOT alter `value.modules.enabled`. |
 | `TC-VAL-05` | Deployment Profile (`F22`) | `env: { APP_DEPLOYMENT_PROFILE: "multi-instance-production" }` (or `standalone-service` / `distributed-worker`) | `ok: false`, `UNSUPPORTED_IN_V1` on `deploymentProfile` (no silent fallback). |
 | `TC-VAL-06` | Production/Staging TLS (`F37`) | `env: { APP_ENV: "staging", APP_DEPLOYMENT_PROFILE: "single-instance-production", HTTP_PORT: "8080", DATABASE_URL: "postgresql://u:p@h:5432/db", DATABASE_SSL: "false" }` | `ok: false`, `CROSS_FIELD_CONFLICT` on `databaseInput.sslEnabled`. |
-| `TC-OVR-01` | Override Safety (`F25`) | `overrides` containing unknown key, `null` value, or `__proto__` | `ok: false`, `UNKNOWN_OVERRIDE_KEY` / `INVALID_TYPE` / `UNSAFE_OVERRIDE` (no silent ignore). |
+| `TC-OVR-01` | Override Safety (`F25`, `R05`, `R06`) | `overrides` containing unknown top-level or nested key, `null`, `Symbol` key, non-enumerable key, or `__proto__` | `ok: false`, `UNKNOWN_OVERRIDE_KEY` / `INVALID_TYPE` / `UNSAFE_OVERRIDE` (no silent ignore). |
+| `TC-PREP-01` | Input Preparation (`R06`, `R10`) | Getter on `input.overrides` or recognized override field; OR `Revoked Proxy` / throwing reflection trap | `ok: false`, `UNSAFE_OVERRIDE` (getter NEVER invoked; no raw exception leaked). |
+| `TC-PREP-02` | Cross-Field Deduplication (`R07`, `F28`) | `env: { APP_ENV: "production", DATABASE_URL: "http://bad" }` (`databaseUrlState: "invalid"`) | `ok: false`, ONLY `INVALID_FORMAT` on `databaseInput.connectionUrl` (NO duplicate `MISSING_REQUIRED`). |
+| `TC-COMP-01` | Completeness Boundary (`R09`, `R10`) | Internal resolver invariant returns `undefined` for required field with empty `issues` | `ok: false`, `INTERNAL_INVARIANT_VIOLATION` (no partial `ApplicationConfig` published). |
 | `TC-ARC-01` | Architecture Boundary | Static import inspection of `src/core/config/**` | Zero imports from `src/infrastructure/**`, `src/modules/**`, `src/core/bootstrap.ts`, `src/core/module-manager/**`, or third-party packages; zero calls to `process.exit()`. |
 
 ### 16.6 Future Integration Tests (Blocked Until Downstream Groups Exist)

@@ -8,7 +8,7 @@
 | **Project** | Rahaal System — Reusable ERP Architecture |
 | **Repository** | `rahaal-system` (`https://github.com/ahmedosamaaboalia123-dot/rahaal-system`) |
 | **Group ID** | `G03` |
-| **Version** | `1.1` *(Revision 1.1: تصحيحات `F09`–`F18` — تصحيح عقد `safePick` و`isPlainRecord` و`normalizeUnknownError` وتوحيد مستويات `Logger` وإزالة `as any` وتحديث مراجعة الضرورة والروابط الداخلية)* |
+| **Version** | `1.2` *(Revision 1.2: تصحيحات `R01`–`R04` — إزالة معامل `fallbackMessage` غير المقيد، استبدال `safeName` بتصنيف مغلق `NormalizedErrorName`، إكمال خوارزمية `normalizeUnknownError` بالرسائل الثابتة، وتحديد حالات الاختبار الحتمية)* |
 | **Project Stage** | Technical Design (`Stage 02 — In Progress`) |
 | **Status** | `Draft — Pending Owner Review` |
 | **Primary Architecture** | [Final_Backend_Architecture_Report_Updated.md](../backend-structure-plan/Final_Backend_Architecture_Report_Updated.md) |
@@ -159,13 +159,13 @@ flowchart TB
 | `G03-TYPE-01` | `PlainRecord`, `ReadonlyPlainRecord` | Type | `src/shared/types/record.types.ts` | تمثيل سجل كائن نصي المفاتيح عام وقابل للقراءة فقط | `G04`, `G05`, `G06`, `G07`, `G08`, `G03` | None | `Proposed — Required Now` | Cross-system need (`G01-CODE-05`) |
 | `G03-TYPE-02` | `JsonPrimitive`, `JsonValue`, `JsonObject`, `JsonArray` | Type | `src/shared/types/json.types.ts` | تمثيل البيانات القابلة للتسلسل بـ JSON بشكل مقروء فقط | `G06`, `G08` *(Future)* | None | `Conditional — Future Consumers` | Cross-system need (`G01-COMM-05`) |
 | `G03-TYPE-03` | `OperationResult<TValue, TError>` | Type | `src/shared/types/result.types.ts` | تمثيل اتحاد مميز لنتائج العمليات المتوقعة (نجاح/فشل) | `G04`, `G05`, `G06`, `G07` | None | `Proposed — Required Now` | Cross-system need (`G01-ERR-03`) |
-| `G03-TYPE-04` | `NormalizedErrorInfo` | Type | `src/shared/types/error-info.types.ts` | تمثيل تشخيصي محدود وآمن لخطأ ملتقط دون رسالة خام أو `cause` أو `stack` | `G05`, `G07`, `G08`, `G09` | None | `Proposed — Required Now` | Cross-system need (`G01-ERR-02`) |
+| `G03-TYPE-04` | `NormalizedErrorName`, `NormalizedErrorInfo` | Type | `src/shared/types/error-info.types.ts` | تمثيل تشخيصي مغلق وآمن لخطأ ملتقط دون رسالة خام أو `cause` أو `stack` أو `name` مخصص | `G05`, `G07`, `G08`, `G09` | None | `Proposed — Required Now` | Cross-system need (`G01-ERR-02`) |
 | `G03-CONT-01` | `Clock` | Contract | `src/shared/contracts/clock.contract.ts` | واجهة زمن محقونة تفصل زمن الساعة (`Epoch`) عن الزمن الرتيب (`Monotonic`) | `G05`, `G06`, `G08`, `G09` | None | `Proposed — Required Now` | `BE Report §22.3 (SH-29 L1352)` + Testability |
 | `G03-CONT-02` | `Logger`, `LogLevel` | Contract | `src/shared/contracts/logger.contract.ts` | واجهة تسجيل تشغيلي مهيكلة ومحايدة بجميع المستويات الستة (`trace`..`fatal`) | `G04` (`LogLevel`), `G05`, `G07`, `G08`, `G09` | `G03-TYPE-01` (`type`) | `Proposed — Required Now` | `BE Report §3.2, §7.6 L350`; `G01-OBS` |
 | `G03-UTIL-01` | `isPlainRecord` | Utility | `src/shared/utils/guard.utils.ts` | فحص حارس نوع آمن ومحصن ضد أخطاء الانعكاس لتمييز الكائن البسيط | `G04`, `G06`, `G08` | `G03-TYPE-01` (`type`) | `Proposed — Required Now` | Cross-system need (`G01-CODE-05`) |
 | `G03-UTIL-02` | `isNonEmptyString` | Utility | `src/shared/utils/guard.utils.ts` | فحص حارس نوع للنص غير الفارغ بعد إزالة المسافات الطرفية | `G04`, `G05`, `G07`, `G08` | None | `Proposed — Required Now` | Cross-system need |
 | `G03-UTIL-03` | `safePick` | Utility | `src/shared/utils/object.utils.ts` | إسقاط خصائص بيانات مملوكة قابلة للعد بأمان في كائن `null`-prototype | `G06`, `G08` *(Future)* | `G03-TYPE-01` (`type`) | `Conditional — Future Consumers` | `G01-SEC-05`, `G03 §10.3` (`F18`) |
-| `G03-UTIL-04` | `normalizeUnknownError` | Utility | `src/shared/utils/error.utils.ts` | تصنيف آمن لأي قيمة `unknown` إلى `NormalizedErrorInfo` برسائل ثابتة محمية من تسريب الأسرار | `G05`, `G07`, `G08`, `G09` | `G03-TYPE-04`, `G03-UTIL-02` | `Proposed — Required Now` | `G01-ERR-02`, `G01-CODE-05` |
+| `G03-UTIL-04` | `normalizeUnknownError` | Utility | `src/shared/utils/error.utils.ts` | تصنيف آمن لأي قيمة `unknown` إلى `NormalizedErrorInfo` برسائل ثابتة مغلقة دون `fallbackMessage` | `G05`, `G07`, `G08`, `G09` | `G03-TYPE-04` (`type`) | `Proposed — Required Now` | `G01-ERR-02`, `G01-CODE-05` |
 | `G03-UTIL-05` | `deduplicateStrings` | Utility | `src/shared/utils/collection.utils.ts` | إزالة تكرار النصوص مع حفظ الترتيب الأول ودون تعديل المصفوفة الأصلية | `G04`, `G07`, `G08` | None | `Proposed — Required Now` | `BE Report §4.1` (`dependsOn` lists) |
 | `G03-UTIL-06` | `clampNumber` | Utility | `src/shared/utils/number.utils.ts` | حصر رقم منتهٍ ضمن مجال `[min, max]` مع حارس صارم ضد `NaN`/`Infinity` | `G08` *(Future)* | None | `Conditional — Future Consumers` | Cross-system operational bounds |
 
@@ -230,16 +230,25 @@ export type OperationResult<TValue, TError> =
 
 - **Semantics & Invariants:** اتحاد مميز (`Discriminated Union`) بمفتاح `ok`. عند `ok === true` يوجد `value` فقط؛ وعند `ok === false` يوجد `error` فقط. **يُمنع** استخدامه كبديل عن `ResponseContract` أو `ErrorContract` في طبقة HTTP (`G08`).
 
-#### `G03-TYPE-04` — `src/shared/types/error-info.types.ts` (`F13`, `F14`)
+#### `G03-TYPE-04` — `src/shared/types/error-info.types.ts` (`F13`, `F14`, `R02`)
 
 ```typescript
+export type NormalizedErrorName =
+  | "TypeError"
+  | "RangeError"
+  | "SyntaxError"
+  | "URIError"
+  | "ReferenceError"
+  | "Error"
+  | "UnknownError";
+
 export interface NormalizedErrorInfo {
-  readonly name: string;
+  readonly name: NormalizedErrorName;
   readonly message: string;
 }
 ```
 
-- **Semantics & Invariants:** تمثيل تشخيصي محدود وآمن؛ `name` و`message` إلزاميان وغير فارغين. **لا يحتوي على `cause` ولا على `stack` ولا ينسخ `error.message` الخام تلقائيًا** لمنع تسريب الأسرار أو سلاسل الاتصال أو بيانات العملاء أو كائنات الأخطاء الخام.
+- **Semantics & Invariants:** تمثيل تشخيصي محدود وآمن؛ `name` ينتمي حصرًا إلى المجموعة المغلقة `NormalizedErrorName`، و`message` تُنتَج حصرًا من الجدول الثابت في `normalizeUnknownError`. **لا يحتوي على `cause` ولا على `stack` ولا يقرأ `error.name` المخصص ولا ينسخ `error.message` الخام** لمنع تسريب الأسرار أو سلاسل الاتصال أو الرموز. (تنطبق ضمانة الأمان على القيم التي تنتجها `normalizeUnknownError`، لا على كائنات تُنشأ يدويًا بنصوص عشوائية خارجها).
 
 ### 8.3 Compile-Time Verification Cases
 
@@ -250,7 +259,8 @@ export interface NormalizedErrorInfo {
 | `G03-TT-03` | `JsonValue` | تعيين `{ a: [1, "x", true, null] }` | Compile PASS |
 | `G03-TT-04` | `JsonValue` | تعيين `{ fn: () => {} }` أو `undefined` أو `1n` | Compile FAIL |
 | `G03-TT-05` | `OperationResult<number, string>` | التضييق عبر `if (r.ok)` للوصول إلى `r.value` وإلا `r.error` | Compile PASS; محاولة قراءة `r.error` داخل فرع `r.ok === true` تفشل |
-| `G03-TT-06` | `NormalizedErrorInfo` | تعيين `{ name: "TypeError", message: "bad input" }` دون `cause` | Compile PASS; تعديل `info.message = "x"` يفشل (`readonly`) |
+| `G03-TT-06` | `NormalizedErrorInfo` | تعيين `{ name: "TypeError", message: "A TypeError occurred." }` | Compile PASS; تعديل `info.message = "x"` أو تعيين `name: "Custom"` يفشل (`readonly` + `NormalizedErrorName`) |
+| `G03-TT-07` | `normalizeUnknownError` (`R01`, `R04`) | تمرير معامل ثانٍ `// @ts-expect-error` إلى `normalizeUnknownError(err, "custom")` | Compile FAIL (`TS2554`: Expected 1 argument, but got 2) |
 
 ---
 
@@ -404,41 +414,55 @@ export function safePick<TObj extends object, TKey extends keyof TObj & string>(
 | `G03-UT-13D` | `safePick({ a: 1, nested: obj }, ["a", "a", "nested"])` | مفتاح `a` واحد، و`res.nested === obj` (نفس المرجع) | `source` غير معدل |
 | `G03-UT-13E` | `Proxy` يرمي داخل `getOwnPropertyDescriptor` | يرمي `TypeError("safePick failed to inspect source property descriptor.")` | لا نتيجة جزئية |
 
-### 10.4 `G03-UTIL-04` — `normalizeUnknownError` (`src/shared/utils/error.utils.ts`) (`F13`, `F14`)
+### 10.4 `G03-UTIL-04` — `normalizeUnknownError` (`src/shared/utils/error.utils.ts`) (`F13`, `F14`, `R01`–`R04`)
 
 ```typescript
 import type { NormalizedErrorInfo } from "../types/error-info.types";
 
 export function normalizeUnknownError(
   value: unknown,
-  fallbackMessage?: string,
 ): NormalizedErrorInfo;
 ```
 
-- **Responsibility:** تصنيف أي قيمة ملتقطة في `catch (error: unknown)` إلى `NormalizedErrorInfo` محدود وآمن **دون نسخ `error.message` الخام ودون تسريب `cause` أو `stack` أو نصوص/كائنات سرّية**.
-- **Security & Robustness Guarantees (`F13`, `F14`):**
-  - لا تستخدم الدالة `String(value)` غير المحصن ولا `JSON.stringify(value)` ولا تنسخ `value.message` أو `value.cause` تلقائيًا، ولا تعتمد على تعابير نمطية (`RegExp`) كضمان لإخفاء الأسرار.
-  - تنتج الدالة رسائل تشخيصية ثابتة وآمنة فقط (مثل `"A TypeError occurred."`, `"Unexpected operation failure."`, `"An unknown value was thrown."`) أو `fallbackMessage` الممرّر صراحةً من المستدعي إن كان نصًا غير فارغ.
-  - تُحصّن جميع عمليات الفحص (`instanceof` و`Object.getOwnPropertyDescriptor`) داخل `try/catch` بحيث لا ترمي الدالة أبدًا حتى مع `Revoked Proxy` أو كائن بـ `toString` رامٍ أو مرجع دائري، مع الإقرار بأن التفاعل مع `Proxy` قد يشغّل فخًا.
-- **Algorithm:**
-  1. احسب `const safeFallback = isNonEmptyString(fallbackMessage) ? fallbackMessage : "Unexpected operation failure."`.
-  2. داخل `try`:
-     - افحص الأنواع القياسية بالترتيب (`TypeError`, `RangeError`, `SyntaxError`, `URIError`, `ReferenceError`, `Error`):
-       - إذا كان `value instanceof TypeError` أرجع `{ name: "TypeError", message: fallbackMessage ? safeFallback : "A TypeError occurred." }`.
-       - إذا كان `value instanceof RangeError` أرجع `{ name: "RangeError", message: fallbackMessage ? safeFallback : "A RangeError occurred." }`.
-       - إذا كان `value instanceof SyntaxError` أرجع `{ name: "SyntaxError", message: fallbackMessage ? safeFallback : "A SyntaxError occurred." }`.
-       - إذا كان `value instanceof Error`: اقرأ واصف `name` بأمان عبر `Object.getOwnPropertyDescriptor(value, "name")` (دون استدعاء getter)، وإلا استخدم `"Error"`، وأرجع `{ name: safeName, message: safeFallback }`.
-     - لأي قيمة أخرى (نص، كائن، رقم، `null`, `undefined`, رمز) لا تنسخ محتواها الخام وأرجع `{ name: "UnknownError", message: fallbackMessage ? safeFallback : "An unknown value was thrown." }`.
-  3. في `catch`: أرجع `{ name: "UnknownError", message: safeFallback }`.
-- **Concrete Test Cases:**
+- **Responsibility:** تصنيف أي قيمة ملتقطة في `catch (error: unknown)` إلى `NormalizedErrorInfo` مغلق وآمن **بدون أي معامل رسائل خارجي (`No fallbackMessage` — `R01`) ودون قراءة `name` مخصص أو `message` خام أو `cause` أو `stack` (`R02`, `R03`)**.
+- **Security, Proxy & Cross-Realm Boundaries (`R01`–`R03`):**
+  - لا تقرأ الدالة `message`, `stack`, `cause`, أو `name` المخصص، ولا تستدعي `toString()`، ولا تسرّد خصائص الكائنات، ولا تقبل نص fallback عشوائيًا.
+  - قد يتفاعل `instanceof` مع `Proxy`؛ لذا لا تدّعي الدالة انعدامًا مطلقًا للآثار الجانبية مع كائنات JavaScript معادية، لكنها تضمن عدم استخراج خصائص عشوائية وعدم تسريب القيم الخام وإرجاع `{ name: "UnknownError", message: "An unknown value was thrown." }` لأي فشل فحص قابل للالتقاط.
+  - الأخطاء القادمة من `Realm` آخر قد لا تجتاز `instanceof Error` المحلي، وتُصنَّف بتحفّظ في `V1` كـ `"UnknownError"`.
+- **Normative Algorithm (`R03`):**
 
-| Test ID | Input | Expected Output |
-|---|---|---|
-| `G03-UT-14` | `new TypeError("secret_token=abc")` | `{ name: "TypeError", message: "A TypeError occurred." }` (لا تسريب للرسالة الخام أو `stack`) |
-| `G03-UT-15` | `new Error("postgres://u:pw@h/db", { cause: "raw_secret" })` مع `fallbackMessage = "DB operation failed."` | `{ name: "Error", message: "DB operation failed." }` (لا `cause` ولا رابط اتصال) |
-| `G03-UT-16` | `{ password: "p@ss", message: "raw" }` أو `"bearer_secret_123"` | `{ name: "UnknownError", message: "An unknown value was thrown." }` (لا تسريب) |
-| `G03-UT-17` | كائن بـ `toString() { throw new Error("boom"); }` أو مرجع دائري أو `Revoked Proxy` أو `Error` بـ getter على `name` | `{ name: "UnknownError", message: "An unknown value was thrown." }` أو fallback آمن دون رمي |
-| `G03-UT-18` | `null`, `undefined`, `404`, `Symbol("x")`, `""` | `{ name: "UnknownError", message: "An unknown value was thrown." }` |
+```typescript
+export function normalizeUnknownError(value: unknown): NormalizedErrorInfo {
+  try {
+    if (value instanceof TypeError) return { name: "TypeError", message: "A TypeError occurred." };
+    if (value instanceof RangeError) return { name: "RangeError", message: "A RangeError occurred." };
+    if (value instanceof SyntaxError) return { name: "SyntaxError", message: "A SyntaxError occurred." };
+    if (value instanceof URIError) return { name: "URIError", message: "A URIError occurred." };
+    if (value instanceof ReferenceError) return { name: "ReferenceError", message: "A ReferenceError occurred." };
+    if (value instanceof Error) return { name: "Error", message: "Unexpected operation failure." };
+  } catch {
+    return { name: "UnknownError", message: "An unknown value was thrown." };
+  }
+  return { name: "UnknownError", message: "An unknown value was thrown." };
+}
+```
+
+- **Deterministic Concrete Test Cases (`R04`):**
+
+| Test ID | Input | Expected `name` | Expected `message` | Additional Assertion |
+|---|---|---|---|---|
+| `G03-UT-14` | `new TypeError("secret_token=abc")` | `"TypeError"` | `"A TypeError occurred."` | لا تسريب لـ `"secret_token=abc"` |
+| `G03-UT-14B` | `new RangeError("secret")` | `"RangeError"` | `"A RangeError occurred."` | رسالة ثابتة فقط |
+| `G03-UT-14C` | `new SyntaxError("secret")` | `"SyntaxError"` | `"A SyntaxError occurred."` | رسالة ثابتة فقط |
+| `G03-UT-14D` | `new URIError("secret")` | `"URIError"` | `"A URIError occurred."` | رسالة ثابتة فقط |
+| `G03-UT-14E` | `new ReferenceError("secret")` | `"ReferenceError"` | `"A ReferenceError occurred."` | رسالة ثابتة فقط |
+| `G03-UT-15` | `new Error("postgres://u:pw@h/db", { cause: "raw_secret" })` | `"Error"` | `"Unexpected operation failure."` | لا `cause` ولا رابط اتصال |
+| `G03-UT-15B` | `const e = new Error("x"); e.name = "secret-token-value";` | `"Error"` | `"Unexpected operation failure."` | لا تسريب لـ `e.name` المخصص |
+| `G03-UT-15C` | `Error` مع `Object.defineProperty(e, "name", { get() { called = true; throw new Error("boom"); } })` | `"Error"` | `"Unexpected operation failure."` | `called === false` (الـ getter لا يُستدعى) |
+| `G03-UT-16` | `"bearer_secret_123"` أو `{ password: "p@ss", message: "raw" }` | `"UnknownError"` | `"An unknown value was thrown."` | لا تسريب لأي قيمة |
+| `G03-UT-17` | مرجع دائري (`const a: Record<string, unknown> = {}; a.self = a;`) أو `Revoked Proxy` | `"UnknownError"` | `"An unknown value was thrown."` | لا رمي استثناء |
+| `G03-UT-17B` | كائن يملك `toString() { called = true; throw new Error("boom"); }` | `"UnknownError"` | `"An unknown value was thrown."` | `called === false` (`toString` لا يُستدعى) |
+| `G03-UT-18` | `null`, `undefined`, `404`, `Symbol("x")`, `""` | `"UnknownError"` | `"An unknown value was thrown."` | حتمي تمامًا |
 
 ### 10.5 `G03-UTIL-05` — `deduplicateStrings` (`src/shared/utils/collection.utils.ts`)
 
@@ -521,14 +545,14 @@ src/shared/
 | `G03-F01` | `src/shared/types/record.types.ts` | `PlainRecord`, `ReadonlyPlainRecord` | Type-only | None | `G03-TT-01`, `G03-TT-02` |
 | `G03-F02` | `src/shared/types/json.types.ts` | `JsonPrimitive`, `JsonValue`, `JsonObject`, `JsonArray` | Type-only | None | `G03-TT-03`, `G03-TT-04` |
 | `G03-F03` | `src/shared/types/result.types.ts` | `OperationResult` | Type-only | None | `G03-TT-05` |
-| `G03-F04` | `src/shared/types/error-info.types.ts` | `NormalizedErrorInfo` | Interface (`type`) | None | `G03-TT-06` |
+| `G03-F04` | `src/shared/types/error-info.types.ts` | `NormalizedErrorName`, `NormalizedErrorInfo` | Type / Interface (`type`) | None | `G03-TT-06` |
 | `G03-F05` | `src/shared/types/index.ts` | Re-export type-only من `F01`–`F04` | Type-only barrel | `F01`–`F04` | Type compile check |
 | `G03-F06` | `src/shared/contracts/clock.contract.ts` | `Clock` | Interface (`type`) | None | Compile conformance |
 | `G03-F07` | `src/shared/contracts/logger.contract.ts` | `LogLevel`, `Logger` | Type / Interface | `F01` (`type`) | Compile conformance |
 | `G03-F08` | `src/shared/contracts/index.ts` | Re-export type-only من `F06`–`F07` | Type-only barrel | `F06`–`F07` | Type compile check |
 | `G03-F09` | `src/shared/utils/guard.utils.ts` | `isPlainRecord`, `isNonEmptyString` | Runtime functions | `F01` (`type`) | `G03-UT-01`–`08` |
 | `G03-F10` | `src/shared/utils/object.utils.ts` | `safePick` | Runtime function | `F01` (`type`) | `G03-UT-09`–`13` |
-| `G03-F11` | `src/shared/utils/error.utils.ts` | `normalizeUnknownError` | Runtime function | `F04` (`type`), `F09` | `G03-UT-14`–`18` |
+| `G03-F11` | `src/shared/utils/error.utils.ts` | `normalizeUnknownError` | Runtime function | `F04` (`type`) | `G03-TT-07`, `G03-UT-14`–`18` |
 | `G03-F12` | `src/shared/utils/collection.utils.ts` | `deduplicateStrings` | Runtime function | None | `G03-UT-19`–`21` |
 | `G03-F13` | `src/shared/utils/number.utils.ts` | `clampNumber` | Runtime function | None | `G03-UT-22`–`26` |
 | `G03-F14` | `src/shared/utils/index.ts` | Re-export named functions من `F09`–`F13` | Runtime barrel | `F09`–`F13` | Import & side-effect check |
@@ -541,13 +565,12 @@ src/shared/
 
 ```mermaid
 flowchart LR
-    ERR_U["error.utils.ts (normalizeUnknownError)"] --> GUARD_U["guard.utils.ts (isNonEmptyString)"]
-    ERR_U -.->|type-only| ERR_T["error-info.types.ts"]
-    GUARD_U -.->|type-only| REC_T["record.types.ts"]
+    ERR_U["error.utils.ts (normalizeUnknownError)"] -.->|type-only| ERR_T["error-info.types.ts"]
+    GUARD_U["guard.utils.ts (isPlainRecord, isNonEmptyString)"] -.->|type-only| REC_T["record.types.ts"]
     LOG_C["logger.contract.ts (Logger)"] -.->|type-only| REC_T
 ```
 
-*(المخطط خالٍ تمامًا من الدورات: اعتماد تشغيلي داخلي واحد فقط `error.utils.ts → guard.utils.ts` وبقية الاعتماديات `type-only` تُمحى وقت الترجمة).*
+*(المخطط خالٍ تمامًا من الدورات ومن أي اعتماد تشغيلي داخلي: جميع الاعتماديات داخل `src/shared/` هي `type-only` تُمحى وقت الترجمة).*
 
 ### 13.2 Consumer Integration Matrix & Necessity Review (`F17`)
 
