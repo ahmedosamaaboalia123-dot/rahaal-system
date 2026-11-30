@@ -1,0 +1,674 @@
+# G03 — Backend Shared Resources — Technical Design
+
+## 01. Document Information
+
+| Field | Value |
+|---|---|
+| **Title** | Backend Shared Resources — Technical Design |
+| **Project** | Rahaal System — Reusable ERP Architecture |
+| **Repository** | `rahaal-system` (`https://github.com/ahmedosamaaboalia123-dot/rahaal-system`) |
+| **Group ID** | `G03` |
+| **Version** | `1.0` |
+| **Project Stage** | Technical Design (`Stage 02 — In Progress`) |
+| **Status** | `Draft — Pending Owner Review` |
+| **Primary Architecture** | [Final_Backend_Architecture_Report_Updated.md](../backend-structure-plan/Final_Backend_Architecture_Report_Updated.md) |
+| **Engineering Standards** | [G01 — Technology & Engineering Standards](./G01_Technology_And_Engineering_Standards.md) *(Version `1.0` — `Draft — Pending Owner Approval`)* |
+| **Development Conventions** | [G02 — Project Structure & Development Conventions](./G02_Project_Structure_And_Development_Conventions.md) *(Version `1.0` — `Draft — Pending Owner Approval`)* |
+| **Supporting Historical Reference** | [Backend_Technical_Inventory_Grouped_V1_Renumbered.md](../backend-structure-plan/Backend_Technical_Inventory_Grouped_V1_Renumbered.md) (`BE-G043`: `BE-C105`, `BE-C106`, `BE-C107`) |
+| **Target Source Directory** | `src/shared/` |
+| **Primary Consumers** | `G04` – `G09` |
+| **Implementation Status** | `Not Implemented` |
+
+> **تنويه تنفيذي:** يحتوي هذا المستند على **مواصفات التصميم التقني الجاهزة للتنفيذ (`Implementation-Ready Technical Design`)** لمجموعة `G03` فقط، ولا يُعد كودًا إنتاجيًا مُنفّذًا؛ ولا يبدأ إنشاء الملفات الفعلية داخل `src/shared/` إلا بعد مراجعة وموافقة صاحب المشروع وتفويض مهمة التنفيذ.
+
+---
+
+## 02. Table of Contents
+
+- [01. Document Information](#01-document-information)
+- [02. Table of Contents](#02-table-of-contents)
+- [03. Purpose, Scope and Engineering Objectives](#03-purpose-scope-and-engineering-objectives)
+- [04. Architecture References and Decision Authority](#04-architecture-references-and-decision-authority)
+- [05. Architectural Constraints](#05-architectural-constraints)
+- [06. G03.01 — Shared Resources Architecture](#06-g0301--shared-resources-architecture)
+- [07. Resource Discovery and Selection](#07-resource-discovery-and-selection)
+- [08. G03.02 — Shared Types](#08-g0302--shared-types)
+- [09. G03.03 — Shared Contracts](#09-g0303--shared-contracts)
+- [10. G03.04 — Shared Utilities](#10-g0304--shared-utilities)
+- [11. Final Target Directory Structure](#11-final-target-directory-structure)
+- [12. File and Export Manifest](#12-file-and-export-manifest)
+- [13. G03.05 — Integration & Dependency Rules](#13-g0305--integration--dependency-rules)
+- [14. Security, Reliability and Technical Quality](#14-security-reliability-and-technical-quality)
+- [15. G03.06 — Testing & Acceptance](#15-g0306--testing--acceptance)
+- [16. Implementation Readiness](#16-implementation-readiness)
+- [17. Engineering Decision Register](#17-engineering-decision-register)
+- [18. Pending and Deferred Decisions](#18-pending-and-deferred-decisions)
+- [19. Architecture Compatibility Review](#19-architecture-compatibility-review)
+- [20. Final Design Compliance Checklist](#20-final-design-compliance-checklist)
+- [21. Group Status and Next Step](#21-group-status-and-next-step)
+
+---
+
+## 03. Purpose, Scope and Engineering Objectives
+
+### 3.1 Purpose
+
+تقديم تصميم تقني كامل، دقيق، وقابل للتنفيذ مباشرةً لمنطقة **`src/shared/` (`Backend Shared Resources`)** بحيث يتمكن أي مهندس أو وكيل تطوير (`AI Coding Agent`) من كتابة الملفات والتواقيع والاختبارات دون إعادة تصميم النظام أو اختراع عقود عامة جديدة.
+
+### 3.2 Scope & Objectives
+
+- **المطلوب في `G03`:** تصميم كتالوج مصغّر ومبرّر من الأنواع (`types/`), العقود العامة (`contracts/`), والدوال المساعدة النقية (`utils/`), مع تحديد المسارات، التصدير العام، الخوارزميات الداخلية، سلوك الأخطاء، حالات الحافة، والاختبارات الخرسانية (`Concrete Test Cases`).
+- **خارج نطاق `G03`:** إعادة تصميم `G04`–`G09` أو الفرونت إند (`G10`–`G23`), إنشاء ملفات تنفيذية أو اختبارات فعلية، تثبيت حزم، أو استحداث أنظمة تشغيلية (`Managers`/`Registries`/`Services`) داخل `src/shared/`.
+
+---
+
+## 04. Architecture References and Decision Authority
+
+1. **هرمية القرار (`G01 §05`):** (1) قرارات صاحب المشروع المعتمدة، (2) خط الأساس المعماري الأصلي (`Final_Backend_Architecture_Report_Updated.md`)، (3) التصاميم التقنية المعتمدة لاحقًا، (4) المراجع التاريخية المساندة (`Backend_Technical_Inventory_Grouped_V1_Renumbered.md`)، (5) المقترحات التقنية الجديدة في `G03`.
+2. **مراجع الأساس المعماري للـ `shared/`:**
+   - `BE Report §2 #5 (L55)`: "`shared` عام ومستقر فقط؛ لا يكون مخزنًا لكود البزنس المشترك بالصدفة."
+   - `BE Report §3 (L82–L85)`: شجرة `src/shared/{types,contracts,utils}/`.
+   - `BE Report §3.1 (L101)`: مسؤولية `shared` توفير `types/contracts/utils` عامة حقًا، واستبعاد منطق الأعمال والاعتماديات العلوية.
+   - `BE Report §3.2 (L107–L110)`: اتجاه الاستيراد `core/infrastructure/modules → shared` و`shared ↛ core/infrastructure/modules`.
+   - `BE Report §5.3 (L204)`: بقاء `types` و`errors` الخاصة بالموديول محلية ما لم تثبت عموميتها فعليًا.
+3. **حالة `G01` و`G02`:** ما زالت الوثيقتان في حالة `Draft — Pending Owner Approval`؛ لذا تُعامل تقنياتهما المقترحة (مثل `Vitest` و`npm` و`@/`) كـ `Conditional / Pending` دون ترقيتها صمتًا.
+
+---
+
+## 05. Architectural Constraints
+
+- **`MUST`:** الحفاظ على البنية الثلاثية `src/shared/{types,contracts,utils}/` دون إضافة مجلدات `managers/`, `services/`, `registries/`, `engines/`, `repositories/`, `stores/`, `events/`, `middleware/`.
+- **`MUST NOT`:** استيراد أي ملف من `src/core/`, `src/infrastructure/`, `src/modules/`, أو كائنات `Express`, أو مشغل `PostgreSQL (pg)`, أو منطق أعمال خاص بقطاع محدد (كالسياحة الدينية لرحال).
+- **`MUST NOT`:** امتلاك حالة تشغيلية عامة (`Global Mutable State`)، أو دورة حياة تشغيلية (`initialize/start/stop`)، أو تكرار أي من العقود التسعة لـ `API Engine` أو عقود `Database Infrastructure`.
+- **`MUST`:** أن يكون `src/shared/` خاليًا تمامًا من الاعتماديات الخارجية (`0 third-party npm packages`)، وأن يلتزم بـ TypeScript `strict: true` دون استخدام `any`.
+
+---
+
+## 06. G03.01 — Shared Resources Architecture
+
+### 6.1 Architectural Position (Diagram 01)
+
+```mermaid
+flowchart TB
+    CORE["src/core/ (G04, G07, G09)"]
+    INFRA["src/infrastructure/ (G05, G08)"]
+    MOD["src/modules/ (G06)"]
+    SHR["src/shared/ (G03 — types, contracts, utils)"]
+
+    CORE --> SHR
+    INFRA --> SHR
+    MOD --> SHR
+```
+
+### 6.2 Responsibilities & Ownership Boundaries
+
+- **يمتلك `src/shared/`:** الأنواع العامة المستقرة، العقود التقنية المحايدة العابرة للطبقات، والدوال المساعدة المستقلة النقية.
+- **لا يمتلك `src/shared/`:** دورة حياة الطلب، `RequestRuntime`، التوجيه، المصادقة/الصلاحيات، اتصالات أو معاملات قاعدة البيانات، بيانات الأعمال، حالة الإعدادات، تسجيل الموديولات أو حل اعتمادياتها أو حالة إتاحتها، الحسابات التجارية/المالية، أو دورة حياة التطبيق.
+- **الفصل بين أدوار الملكية:** مالك تعريف العقد (`Definition Owner` في `shared/contracts/`) لا يمتلك تلقائيًا التنفيذ (`Implementation Owner`) ولا الحالة التشغيلية (`Runtime State Owner`).
+
+### 6.3 Internal Organization & Dependency Rules (Diagram 02)
+
+```mermaid
+flowchart TB
+    TYPES["src/shared/types/ (Pure Compile-Time Types)"]
+    CONT["src/shared/contracts/ (Pure Type-Only Interfaces)"]
+    UTILS["src/shared/utils/ (Stateless Pure Functions)"]
+
+    CONT -->|type-only imports| TYPES
+    UTILS -->|type-only imports| TYPES
+```
+
+- يُمنع وجود أي اعتماد من `types/` إلى `contracts/` أو `utils/`؛ ويُمنع وجود أي دورة استيراد داخلية.
+
+### 6.4 Resource Admission Criteria (Diagram 03)
+
+يُقبل المورد في `G03` فقط إذا تحققت معايير القبول العشرة (مسؤولية تقنية محددة، حيادية عن البزنس، استقلال عن الطبقات العليا، استقرار، عمومية، مستهلك/حد معماري محدد، عدم التكرار، فائدة هندسية فعلية، وضوح الملكية، وتناسب التعقيد).
+
+```mermaid
+flowchart TB
+    CAND["Candidate Resource"] --> Q1{"General Technical or System/Domain-Specific?"}
+    Q1 -- System/Domain-Specific --> SYS["System-Owned / Module-Owned"]
+    Q1 -- General Technical --> Q2{"Zero Dependency on Core/Infra/Modules?"}
+    Q2 -- No --> REJ["Reject / Keep in Upper Layer"]
+    Q2 -- Yes --> Q3{"Proven Cross-Layer Need & Non-Trivial over Native JS/TS?"}
+    Q3 -- No --> DEF["Reject as Unnecessary / Defer"]
+    Q3 -- Yes --> ACC["ACCEPTED FOR G03 DESIGN"]
+```
+
+### 6.5 Runtime Characteristics
+
+`src/shared/` هو **حزمة سلبية قابلة للاستيراد (`Passive Importable Collection`)** لا تتطلب تهيئة، ولا حالة تشغيلية، ولا إغلاقًا، ولا إعدادات، ولا موارد خارجية، ولا مؤقتات، ولا اتصالات شبكة/قاعدة بيانات، ولا اشتراكات أحداث.
+
+---
+
+## 07. Resource Discovery and Selection
+
+### 7.1 Consumer Requirements Analysis (`G04` – `G09`)
+
+- **`G04` (`Core Configuration`):** يحتاج تضييقًا آمنًا للبيانات غير الموثوقة (`isPlainRecord`, `isNonEmptyString`), فحص حدود رقمية (`clampNumber`), نتائج تحقق غير رامية (`OperationResult`), وتسجيلًا تشغيليًا محايدًا (`Logger`) دون استيراد `API Engine`.
+- **`G05` (`Database Infrastructure`):** يحتاج `Logger` محايدًا، `Clock` للقياسات/المهل الاختبارية، `NormalizedErrorInfo` لتغليف الأخطاء الداخلية بأمان، و`JsonValue` لتمثيل قيم JSONB العامة.
+- **`G06` (`Standard Backend Modules`):** يحتاج `OperationResult`, `PlainRecord`, `JsonValue`, `safePick` لإسقاط الحقول الآمن، و`Clock` المحقون لاختبار القواعد المعتمدة على الزمن.
+- **`G07` (`Module Manager`):** يحتاج `deduplicateStrings` لتوحيد قوائم الاعتماديات والقدرات بترتيب ثابت، `OperationResult` لنتائج التحقق، و`Logger` محايدًا.
+- **`G08` (`Backend API Engine`):** يحتاج `Clock` (`nowEpochMs` للاستقبال و`nowMonotonicMs` لـ `PerformanceMonitor` `BE Report §22.3 SH-29 L1352`), `isPlainRecord`, `safePick`, و`normalizeUnknownError` لتضييق قيم `catch (error: unknown)` قبل تمريرها لـ `ErrorHandler`.
+- **`G09` (`Application Bootstrap`):** يحتاج `Logger`, `Clock`, و`normalizeUnknownError` لتنسيق الإقلاع والإغلاق الآمن.
+
+### 7.2 Accepted Resource Catalog
+
+| Resource ID | Resource Name | Category | Target File | Responsibility | Primary Consumers | Dependencies | Design Status | Source Basis |
+|---|---|---|---|---|---|---|---|---|
+| `G03-TYPE-01` | `PlainRecord`, `ReadonlyPlainRecord` | Type | `src/shared/types/record.types.ts` | تمثيل سجل كائن نصي المفاتيح عام وقابل للقراءة فقط | `G04`, `G06`, `G07`, `G08`, `G03` | None | `Proposed` | Cross-system need (`G01-CODE-05`) |
+| `G03-TYPE-02` | `JsonPrimitive`, `JsonValue`, `JsonObject`, `JsonArray` | Type | `src/shared/types/json.types.ts` | تمثيل البيانات القابلة للتسلسل بـ JSON بشكل مقروء فقط | `G04`, `G05`, `G06`, `G08` | None | `Proposed` | Cross-system need (`G01-COMM-05`) |
+| `G03-TYPE-03` | `OperationResult<TValue, TError>` | Type | `src/shared/types/result.types.ts` | تمثيل اتحاد مميز لنتائج العمليات المتوقعة (نجاح/فشل) | `G04`, `G06`, `G07` | None | `Proposed` | Cross-system need (`G01-ERR-03`) |
+| `G03-TYPE-04` | `NormalizedErrorInfo` | Type | `src/shared/types/error-info.types.ts` | تمثيل آمن وموحد لمعلومات الخطأ الملتقط دون stack trace | `G04`, `G05`, `G07`, `G08`, `G09` | None | `Proposed` | Cross-system need (`G01-ERR-02`) |
+| `G03-CONT-01` | `Clock` | Contract | `src/shared/contracts/clock.contract.ts` | واجهة زمن محقونة تفصل زمن الساعة (`Epoch`) عن الزمن الرتيب (`Monotonic`) | `G05`, `G06`, `G08`, `G09` | None | `Proposed` | `BE Report §22.3 (SH-29 L1352)` + Testability |
+| `G03-CONT-02` | `Logger`, `LogLevel` | Contract | `src/shared/contracts/logger.contract.ts` | واجهة تسجيل تشغيلي مهيكلة ومحايدة تمنع اعتماد Core/DB على API Engine | `G04`, `G05`, `G07`, `G08`, `G09` | `G03-TYPE-01` (`type`) | `Proposed` | `BE Report §3.2, §7.6 L350`; `G01-OBS` |
+| `G03-UTIL-01` | `isPlainRecord` | Utility | `src/shared/utils/guard.utils.ts` | فحص حارس نوع آمن لتمييز الكائن البسيط عن `null`/المصفوفات/الأصناف | `G04`, `G06`, `G08` | `G03-TYPE-01` (`type`) | `Proposed` | Cross-system need (`G01-CODE-05`) |
+| `G03-UTIL-02` | `isNonEmptyString` | Utility | `src/shared/utils/guard.utils.ts` | فحص حارس نوع للنص غير الفارغ بعد إزالة المسافات الطرفية | `G04`, `G07`, `G08` | None | `Proposed` | Cross-system need |
+| `G03-UTIL-03` | `safePick` | Utility | `src/shared/utils/object.utils.ts` | إسقاط حقول محددة بأمان ضد `Prototype Pollution` ودون تعديل الأصل | `G04`, `G06`, `G08` | `G03-TYPE-01` (`type`) | `Proposed` | `G01-SEC-05`, `G03 §73` |
+| `G03-UTIL-04` | `normalizeUnknownError` | Utility | `src/shared/utils/error.utils.ts` | تحويل أي قيمة `unknown` ملتقطة إلى `NormalizedErrorInfo` آمن | `G04`, `G05`, `G07`, `G08`, `G09` | `G03-TYPE-04`, `G03-UTIL-01`, `G03-UTIL-02` | `Proposed` | `G01-ERR-02`, `G01-CODE-05` |
+| `G03-UTIL-05` | `deduplicateStrings` | Utility | `src/shared/utils/collection.utils.ts` | إزالة تكرار النصوص مع حفظ الترتيب الأول ودون تعديل المصفوفة الأصلية | `G04`, `G07`, `G08` | None | `Proposed` | `BE Report §4.1` (`dependsOn` lists) |
+| `G03-UTIL-06` | `clampNumber` | Utility | `src/shared/utils/number.utils.ts` | حصر رقم منتهٍ ضمن مجال `[min, max]` مع حارس صارم ضد `NaN`/`Infinity` | `G04`, `G05`, `G08` | None | `Proposed` | Cross-system operational bounds |
+
+### 7.3 Rejected and Deferred Resources
+
+| Candidate | Classification | Owner / Group | Rationale |
+|---|---|---|---|
+| 9 API Engine Contracts (`Gateway`, `Route`, `Request`, `Response`, `Error`, `Auth`, `Authz`, `Policy`, `Transport`) | `SYSTEM-OWNED` | `G08` | منصوص على ملكيتها في `src/infrastructure/api-engine/interfaces/` (`BE Report §7.3, §16.1`). |
+| `AvailabilityReader`, `AvailabilitySnapshot`, `GET /system/capabilities` | `DEFERRED` (Coordination) | `G07` & `G08` (`G24`) | تتطلب تنسيقًا مشتركًا؛ غير محسومة في الأصل (`BE Report §14 #8, §19 L790`). |
+| `QueryExecutor`, `TransactionExecutor`, `MigrationRunner` | `SYSTEM-OWNED` | `G05` | مملوكة لـ `Database Infrastructure` (`BE Report §6`). |
+| `RateLimitStore`, `IdempotencyStore` | `SYSTEM-OWNED` | `G08` | عقود تخزين تشغيلية متخصصة لمحرك الـ API (`BE Report §21.4, §14 #6`). |
+| `BaseError` / `AppError` / `GlobalErrorCode` | `REJECTED AS UNNECESSARY` | `G08` / `G06` | تخلق تسلسل أخطاء منافس لـ `ErrorContract` (`G08`) وأخطاء الموديولات (`G06`). |
+| Pagination / Sorting / Filtering Network Schemas | `DEFERRED` | `G08`, `G13`, `G24` | عقود شبكية عابرة للطرفين تُثبّت لاحقًا (`G01-COMM-06`). |
+| Universal `Lifecycle` (`initialize/start/stop`) & Custom `Cancellation` | `REJECTED AS UNNECESSARY` | Native `AbortSignal` / `G05`, `G07`, `G08`, `G09` | لكل نظام دورة حياته؛ و`AbortSignal` القياسي يغني عن بروتوكول إلغاء مخصص. |
+| Universal `deepMerge` / `deepClone` / `Validator` / `IdGenerator` | `REJECTED AS UNNECESSARY` / `DEFERRED` | Owning systems (`G04`, `G08`, `Node.js`) | دمج الإعدادات مملوك لـ `G04`/`G08`؛ و`Zod` ما زال `PENDING`؛ و`randomUUID` مملوك لـ `RequestIdentifier` (`G08`). |
+| Financial / Tax / Rounding / Business Calculations | `MODULE-OWNED` | `G06` (Owning Modules) | منطق أعمال خالص يُحظر وضعه في `shared/` (`BE Report §2 #5, §5.3`). |
+| Trivial native wrappers (`isArray`, `toUpperCase`, `getObjectKeys`) | `REJECTED AS UNNECESSARY` | Native JS/TS | لا تضيف قيمة هندسية فوق اللغة القياسية. |
+
+---
+
+## 08. G03.02 — Shared Types
+
+### 8.1 Type Design Principles
+
+تلتزم جميع الأنواع بـ `TypeScript strict: true`، بلا `any`، وبتمييز صارم بين `Compile-Time Read-Only` (`readonly`) وبين عدم القابلية للتغيير وقت التشغيل (`Object.freeze`)، وبتمييز صارم بين فحص الأنواع الساكن وبين التحقق وقت التشغيل (`Runtime Validation`).
+
+### 8.2 Exact TypeScript Definitions
+
+#### `G03-TYPE-01` — `src/shared/types/record.types.ts`
+
+```typescript
+export type PlainRecord<TValue = unknown> = Record<string, TValue>;
+
+export type ReadonlyPlainRecord<TValue = unknown> = Readonly<Record<string, TValue>>;
+```
+
+- **Semantics & Invariants:** تمثل كائنًا مفاتيحه نصية (`string`). القيمة الافتراضية `unknown` تفرض التضييق (`Narrowing`) قبل الاستهلاك. لا تضمن `ReadonlyPlainRecord` تجميد الكائن وقت التشغيل.
+
+#### `G03-TYPE-02` — `src/shared/types/json.types.ts`
+
+```typescript
+export type JsonPrimitive = string | number | boolean | null;
+
+export type JsonValue = JsonPrimitive | JsonObject | JsonArray;
+
+export type JsonObject = {
+  readonly [key: string]: JsonValue;
+};
+
+export type JsonArray = readonly JsonValue[];
+```
+
+- **Semantics & Invariants:** تستبعد القيم غير القابلة للتسلسل بـ JSON (`undefined`, `function`, `symbol`, `bigint`). مفيدة لتمثيل لقطات الإعدادات المقروءة فقط والبيانات الوصفية الآمنة. *(ملاحظة: `NaN` و`Infinity` من النوع `number` ساكنًا؛ لذا يتطلب رفضهما فحصًا وقت التشغيل عند حدود الثقة).*
+
+#### `G03-TYPE-03` — `src/shared/types/result.types.ts`
+
+```typescript
+export type OperationResult<TValue, TError> =
+  | { readonly ok: true; readonly value: TValue }
+  | { readonly ok: false; readonly error: TError };
+```
+
+- **Semantics & Invariants:** اتحاد مميز (`Discriminated Union`) بمفتاح `ok`. عند `ok === true` يوجد `value` فقط؛ وعند `ok === false` يوجد `error` فقط. **يُمنع** استخدامه كبديل عن `ResponseContract` أو `ErrorContract` في طبقة HTTP (`G08`).
+
+#### `G03-TYPE-04` — `src/shared/types/error-info.types.ts`
+
+```typescript
+export interface NormalizedErrorInfo {
+  readonly name: string;
+  readonly message: string;
+  readonly cause?: unknown;
+}
+```
+
+- **Semantics & Invariants:** `name` و`message` إلزاميان وغير فارغين عند إنتاجهما عبر `normalizeUnknownError`؛ و`cause` اختياري (`undefined` عند عدم توفره). **لا يحتوي على `stack`** لمنع تسريب تتبع المكدس تلقائيًا.
+
+### 8.3 Compile-Time Verification Cases
+
+| Test ID | Type | Scenario | Expected Compile Result |
+|---|---|---|---|
+| `G03-TT-01` | `PlainRecord` | تعيين `{ a: 1 }` إلى `PlainRecord` وقراءة `rec.a` كـ `unknown` | Compile PASS; يتطلب narrowing قبل استدعاء دوال `number` |
+| `G03-TT-02` | `ReadonlyPlainRecord` | محاولة تعديل خاصية `rec.a = 2` | Compile FAIL (`TS2542` / read-only) |
+| `G03-TT-03` | `JsonValue` | تعيين `{ a: [1, "x", true, null] }` | Compile PASS |
+| `G03-TT-04` | `JsonValue` | تعيين `{ fn: () => {} }` أو `undefined` أو `1n` | Compile FAIL |
+| `G03-TT-05` | `OperationResult<number, string>` | التضييق عبر `if (r.ok)` للوصول إلى `r.value` وإلا `r.error` | Compile PASS; محاولة قراءة `r.error` داخل فرع `r.ok === true` تفشل |
+| `G03-TT-06` | `NormalizedErrorInfo` | تعيين `{ name: "TypeError", message: "bad input" }` دون `cause` | Compile PASS; تعديل `info.message = "x"` يفشل (`readonly`) |
+
+---
+
+## 09. G03.03 — Shared Contracts
+
+### 9.1 Contract Ownership Matrix & Diagram 04
+
+| Contract | Definition Owner | Implementation Owner | Consumers | Design Group | Status |
+|---|---|---|---|---|---|
+| `Clock` (`G03-CONT-01`) | `src/shared/contracts/` (`G03`) | `G09` (System Clock) / Tests (Fake Clock) | `G05`, `G06`, `G08`, `G09` | `G03` | `Proposed` |
+| `Logger` (`G03-CONT-02`) | `src/shared/contracts/` (`G03`) | `G08` (`LoggingManager`) / `G09` Adapter | `G04`, `G05`, `G07`, `G08`, `G09` | `G03` | `Proposed` |
+| `AvailabilityReader` | Coordinated (`G07` / `G08`) | `G07` (`Module Manager`) | `G08` (`RequestDispatcher`) | `G07`, `G08` | `Deferred` |
+| 9 API Engine Contracts | `G08` (`api-engine/interfaces/`) | `G08` / Providers | `G06`, `G08`, `G09` | `G08` | `System-Owned` |
+| DB Execution Contracts | `G05` (`infrastructure/database/`) | `G05` | `G06`, `G09` | `G05` | `System-Owned` |
+
+```mermaid
+flowchart LR
+    CON["Consumers (G04, G05, G06, G07, G08, G09)"] -->|type-only import| DEF["Shared Contract Definition (src/shared/contracts/)"]
+    PRV["Provider Implementation (e.g. G08 LoggingManager / G09 SystemClock)"] -.->|implements| DEF
+    COMP["Composition Root (G09 Bootstrap / G08 Factory)"] -->|injects provider into| CON
+```
+
+### 9.2 Exact Interface Definitions
+
+#### `G03-CONT-01` — `src/shared/contracts/clock.contract.ts`
+
+```typescript
+export interface Clock {
+  /**
+   * Returns current UTC wall-clock time in milliseconds since Unix epoch.
+   * Non-monotonic; suitable for timestamps, NOT for elapsed durations.
+   */
+  nowEpochMs(): number;
+
+  /**
+   * Returns current monotonic time in milliseconds from an arbitrary origin.
+   * Monotonically non-decreasing; suitable for elapsed durations and deadlines.
+   */
+  nowMonotonicMs(): number;
+}
+```
+
+- **Obligations & Invariants:** كلا الدالتين متزامنتان (`Synchronous`)، ترجعان رقمًا منتهيًا (`Number.isFinite(result) === true`)، لا ترميان استثناءات (`Must not throw`)، ولا تعدّلان أي حالة خارجية. `nowMonotonicMs()` **يجب** ألا تتناقص بين استدعاءين متتاليين داخل نفس العملية (`t2 >= t1`).
+
+#### `G03-CONT-02` — `src/shared/contracts/logger.contract.ts`
+
+```typescript
+import type { ReadonlyPlainRecord } from "../types/record.types";
+
+export type LogLevel = "trace" | "debug" | "info" | "warn" | "error" | "fatal";
+
+export interface Logger {
+  debug(message: string, context?: ReadonlyPlainRecord): void;
+  info(message: string, context?: ReadonlyPlainRecord): void;
+  warn(message: string, context?: ReadonlyPlainRecord): void;
+  error(message: string, context?: ReadonlyPlainRecord): void;
+}
+```
+
+- **Obligations & Invariants:**
+  - **Provider Obligations:** يجب ألا ترمي أي دالة استثناءً يُفشل العملية التجارية (`BE Report §7.6 L350`)، ويجب ألا تعدّل كائن `context` الممرّر من المستدعي، ويجب أن تطبق تنقيح البيانات الحساسة (`Redaction`) في طبقة المزوّد (`G08`).
+  - **Consumer Obligations:** تمرير رسالة موجزة غير حاوية على أسرار (`passwords`, `tokens`, `credentials`, `raw sensitive bodies`) في `message` أو `context`.
+  - **Verification:** باعتبارهما واجهتين نقيتين (`TypeScript interfaces`), يُتحقق منهما وقت الترجمة (`Compile-Time Conformance`)، بينما تُختبر الضمانات السلوكية (عدم الرمي، الرتابة الزمنية، التنقيح) ضمن اختبارات المزوّدات في `G08` و`G09`.
+
+---
+
+## 10. G03.04 — Shared Utilities
+
+جميع الدوال التالية **نقية (`Pure`)، حتمية (`Deterministic`)، بلا آثار جانبية (`Zero Side Effects`)، لا تعدّل المدخلات (`Non-Mutating`)، وبلا أي اعتمادية خارجية (`Zero Third-Party Dependencies`)**.
+
+### 10.1 `G03-UTIL-01` — `isPlainRecord` (`src/shared/utils/guard.utils.ts`)
+
+```typescript
+import type { PlainRecord } from "../types/record.types";
+
+export function isPlainRecord(value: unknown): value is PlainRecord;
+```
+
+- **Responsibility:** التحقق الصارم مما إذا كانت القيمة `unknown` كائنًا عاديًا (`Plain Object`) أو كائنًا بنموذج أولي فارغ (`Object.create(null)`). لا تُعد تحققًا من مخطط (`Schema Validation`).
+- **Algorithm:**
+  1. إذا كان `typeof value !== "object" || value === null` أرجع `false`.
+  2. احسب `const proto = Object.getPrototypeOf(value)`.
+  3. أرجع `proto === Object.prototype || proto === null`.
+- **Error / Side Effects / Complexity:** لا ترمي أبدًا؛ لا آثار جانبية؛ `O(1)` زمنًا ومساحةً.
+- **Concrete Test Cases:**
+
+| Test ID | Input | Expected Output |
+|---|---|---|
+| `G03-UT-01` | `{}` و`{ a: 1 }` | `true` |
+| `G03-UT-02` | `Object.create(null)` | `true` |
+| `G03-UT-03` | `null`, `undefined`, `"x"`, `42`, `true`, `Symbol()` | `false` |
+| `G03-UT-04` | `[]`, `[1, 2]`, `new Date()`, `new Map()`, `new Set()`, `/abc/`, `new Error("e")` | `false` |
+| `G03-UT-05` | `new (class Foo {})()`, `() => {}` | `false` |
+
+### 10.2 `G03-UTIL-02` — `isNonEmptyString` (`src/shared/utils/guard.utils.ts`)
+
+```typescript
+export function isNonEmptyString(value: unknown): value is string;
+```
+
+- **Responsibility:** التحقق من أن القيمة `unknown` نص (`string`) يحتوي على حرف واحد غير مسافة على الأقل. لا تُعدّل النص ولا تقتطع مسافاته.
+- **Algorithm:** أرجع `typeof value === "string" && value.trim().length > 0`.
+- **Error / Side Effects / Complexity:** لا ترمي أبدًا؛ `O(n)` لطول النص؛ لا آثار جانبية.
+- **Concrete Test Cases:**
+
+| Test ID | Input | Expected Output |
+|---|---|---|
+| `G03-UT-06` | `"hello"`, `" a "` | `true` |
+| `G03-UT-07` | `""`, `"   "`, `"\t\n"` | `false` |
+| `G03-UT-08` | `null`, `undefined`, `123`, `{}` | `false` |
+
+### 10.3 `G03-UTIL-03` — `safePick` (`src/shared/utils/object.utils.ts`)
+
+```typescript
+import type { PlainRecord } from "../types/record.types";
+
+export function safePick<TObj extends PlainRecord, TKey extends keyof TObj & string>(
+  source: TObj,
+  keys: readonly TKey[],
+): Pick<TObj, TKey>;
+```
+
+- **Responsibility:** إنشاء كائن جديد يحتوي فقط على المفاتيح المملوكة صراحةً (`Own Enumerable Properties`) والمسموح بها في `keys`، مع حماية صارمة ضد `Prototype Pollution`. لا تقوم بالنسخ العميق (`Shallow Copy` فقط) ولا تستبدل قواعد الصلاحيات.
+- **Algorithm:**
+  1. عرّف مجموعة المفاتيح المحظورة: `FORBIDDEN_KEYS = new Set(["__proto__", "constructor", "prototype"])`.
+  2. أنشئ كائن نتيجة جديدًا `const result: PlainRecord = {}`.
+  3. لكل `key` في `keys`:
+     - إذا كان `FORBIDDEN_KEYS.has(key)` تخطَّه (`continue`).
+     - إذا كان `Object.prototype.hasOwnProperty.call(source, key)`:
+       - استخدم `Object.defineProperty(result, key, { value: source[key], enumerable: true, writable: true, configurable: true })`.
+  4. أرجع `result as Pick<TObj, TKey>`.
+- **Error / Side Effects / Security:** لا ترمي لمدخلات مطابقة للنوع؛ لا تعدّل `source` ولا `keys`؛ تمنع تلويث `Object.prototype` وتجاهل الخصائص الموروثة من سلسلة الـ Prototype؛ التعقيد `O(k)` حيث `k = keys.length`.
+- **Concrete Test Cases:**
+
+| Test ID | Input | Expected Output | Side Effect |
+|---|---|---|---|
+| `G03-UT-09` | `safePick({ a: 1, b: 2, c: 3 }, ["a", "c"])` | `{ a: 1, c: 3 }` | `source` غير معدل |
+| `G03-UT-10` | `safePick({ a: 1 }, ["a", "missing" as any])` | `{ a: 1 }` (لا يضاف `missing`) | None |
+| `G03-UT-11` | `safePick(Object.assign(Object.create({ inherited: 9 }), { own: 1 }), ["own", "inherited" as any])` | `{ own: 1 }` (الموروث مستبعد) | None |
+| `G03-UT-12` | `safePick(JSON.parse('{"__proto__":{"polluted":true},"a":1}'), ["__proto__" as any, "a"])` | `{ a: 1 }` و`({}).polluted === undefined` | `Object.prototype` سليم |
+| `G03-UT-13` | `safePick({ a: 1 }, [])` | `{}` | None |
+
+### 10.4 `G03-UTIL-04` — `normalizeUnknownError` (`src/shared/utils/error.utils.ts`)
+
+```typescript
+import type { NormalizedErrorInfo } from "../types/error-info.types";
+
+export function normalizeUnknownError(
+  value: unknown,
+  fallbackMessage?: string,
+): NormalizedErrorInfo;
+```
+
+- **Responsibility:** تحويل أي قيمة ملتقطة في `catch (error: unknown)` إلى `NormalizedErrorInfo` متوقع وآمن للاستخدام التشخيصي الداخلي دون إرجاع `stack` ودون تنفيذ تسجيل خفي.
+- **Algorithm:**
+  1. احسب `const fallback = isNonEmptyString(fallbackMessage) ? fallbackMessage : "Unknown error"`.
+  2. إذا كان `value instanceof Error`:
+     - `name = isNonEmptyString(value.name) ? value.name : "Error"`.
+     - `message = isNonEmptyString(value.message) ? value.message : fallback`.
+     - استخرج `cause` إذا كان `"cause" in value && value.cause !== undefined`.
+     - أرجع `{ name, message, ...(cause !== undefined ? { cause } : {}) }`.
+  3. إذا كان `isPlainRecord(value)`:
+     - `name = isNonEmptyString(value.name) ? value.name : "Error"`.
+     - `message = isNonEmptyString(value.message) ? value.message : fallback`.
+     - أرجع `{ name, message, ...(value.cause !== undefined ? { cause: value.cause } : {}) }`.
+  4. إذا كان `isNonEmptyString(value)` أرجع `{ name: "Error", message: value }`.
+  5. وإلا أرجع `{ name: "Error", message: fallback }`.
+- **Error / Side Effects / Security:** لا ترمي أبدًا (آمنة داخل كتل `catch`)؛ لا تعدّل `value`؛ لا تدرج `stack` أو كائنات الخام غير النصية كرسالة مباشرة.
+- **Concrete Test Cases:**
+
+| Test ID | Input | Expected Output |
+|---|---|---|
+| `G03-UT-14` | `new TypeError("Invalid port")` | `{ name: "TypeError", message: "Invalid port" }` (بلا `stack`) |
+| `G03-UT-15` | `new Error("", { cause: "ECONNREFUSED" })` مع `fallbackMessage = "DB failed"` | `{ name: "Error", message: "DB failed", cause: "ECONNREFUSED" }` |
+| `G03-UT-16` | `{ name: "CustomErr", message: "Boom" }` | `{ name: "CustomErr", message: "Boom" }` |
+| `G03-UT-17` | `"Timeout reached"` | `{ name: "Error", message: "Timeout reached" }` |
+| `G03-UT-18` | `null`, `undefined`, `404`, `Symbol("x")`, `""` | `{ name: "Error", message: "Unknown error" }` |
+
+### 10.5 `G03-UTIL-05` — `deduplicateStrings` (`src/shared/utils/collection.utils.ts`)
+
+```typescript
+export function deduplicateStrings(values: readonly string[]): readonly string[];
+```
+
+- **Responsibility:** إرجاع مصفوفة جديدة من النصوص الفريدة مع الحفاظ على ترتيب أول ظهور (`First-Seen Order`) ومطابقة صارمة (`===`). لا تقص المسافات ولا توحّد حالة الأحرف.
+- **Algorithm:**
+  1. إذا كان `values.length === 0` أرجع `[]`.
+  2. أنشئ `const seen = new Set<string>()` ومصفوفة `const result: string[] = []`.
+  3. لكل `item` في `values`: إذا لم يكن `seen.has(item)` أضفه إلى `seen` و`result`.
+  4. أرجع `result`.
+- **Error / Side Effects / Complexity:** لا ترمي لمدخلات مطابقة للنوع؛ لا تعدّل `values`؛ `O(n)` زمنًا ومساحةً.
+- **Concrete Test Cases:**
+
+| Test ID | Input | Expected Output |
+|---|---|---|
+| `G03-UT-19` | `["b", "a", "b", "c", "a"]` | `["b", "a", "c"]` |
+| `G03-UT-20` | `[]` | `[]` (مرجع جديد) |
+| `G03-UT-21` | `["A", "a", "a "]` | `["A", "a", "a "]` (حساس لحالة الأحرف والمسافات) |
+
+### 10.6 `G03-UTIL-06` — `clampNumber` (`src/shared/utils/number.utils.ts`)
+
+```typescript
+export function clampNumber(value: number, min: number, max: number): number;
+```
+
+- **Responsibility:** حصر قيمة عددية منتهية ضمن المجال المغلق `[min, max]`. يُستخدم للحدود التقنية (أحجام الصفوف/المهل/الحدود) وليس للحسابات المالية أو التقريب التجاري.
+- **Algorithm:**
+  1. إذا كان `!Number.isFinite(value) || !Number.isFinite(min) || !Number.isFinite(max)` ارمِ `new RangeError("clampNumber requires finite numeric arguments")`.
+  2. إذا كان `min > max` ارمِ `new RangeError("clampNumber requires min <= max")`.
+  3. إذا كان `value < min` أرجع `min`.
+  4. إذا كان `value > max` أرجع `max`.
+  5. أرجع `value === 0 ? 0 : value` *(توحيد `-0` إلى `0`)*.
+- **Error / Side Effects / Complexity:** ترمي `RangeError` صريحًا عند `NaN` أو `±Infinity` أو `min > max`؛ `O(1)`؛ بلا آثار جانبية.
+- **Concrete Test Cases:**
+
+| Test ID | Input | Expected Output / Error |
+|---|---|---|
+| `G03-UT-22` | `clampNumber(5, 1, 10)` | `5` |
+| `G03-UT-23` | `clampNumber(-3, 0, 10)` / `clampNumber(25, 0, 10)` | `0` / `10` |
+| `G03-UT-24` | `clampNumber(-0, -5, 5)` | `0` (`Object.is(res, 0) === true`) |
+| `G03-UT-25` | `clampNumber(5, 10, 1)` | Throws `RangeError` |
+| `G03-UT-26` | `clampNumber(NaN, 0, 10)` / `clampNumber(Infinity, 0, 10)` | Throws `RangeError` |
+
+---
+
+## 11. Final Target Directory Structure
+
+```text
+src/shared/
+├── types/
+│   ├── record.types.ts
+│   ├── json.types.ts
+│   ├── result.types.ts
+│   ├── error-info.types.ts
+│   └── index.ts
+├── contracts/
+│   ├── clock.contract.ts
+│   ├── logger.contract.ts
+│   └── index.ts
+└── utils/
+    ├── guard.utils.ts
+    ├── object.utils.ts
+    ├── error.utils.ts
+    ├── collection.utils.ts
+    ├── number.utils.ts
+    └── index.ts
+```
+
+> **قرار نقاط الدخول (`Public Entry Points`):** يُعتمد **فهرس واحد لكل فئة** (`types/index.ts`, `contracts/index.ts`, `utils/index.ts`)، **ولا يُنشأ** `src/shared/index.ts` جذري لتجنب `barrel` مكرر غير ضروري وضمان استيراد انتقائي نظيف.
+
+---
+
+## 12. File and Export Manifest
+
+| File ID | Target Path | Required Exports | Export Kind | Internal Dependencies | Required Tests |
+|---|---|---|---|---|---|
+| `G03-F01` | `src/shared/types/record.types.ts` | `PlainRecord`, `ReadonlyPlainRecord` | Type-only | None | `G03-TT-01`, `G03-TT-02` |
+| `G03-F02` | `src/shared/types/json.types.ts` | `JsonPrimitive`, `JsonValue`, `JsonObject`, `JsonArray` | Type-only | None | `G03-TT-03`, `G03-TT-04` |
+| `G03-F03` | `src/shared/types/result.types.ts` | `OperationResult` | Type-only | None | `G03-TT-05` |
+| `G03-F04` | `src/shared/types/error-info.types.ts` | `NormalizedErrorInfo` | Interface (`type`) | None | `G03-TT-06` |
+| `G03-F05` | `src/shared/types/index.ts` | Re-export type-only من `F01`–`F04` | Type-only barrel | `F01`–`F04` | Type compile check |
+| `G03-F06` | `src/shared/contracts/clock.contract.ts` | `Clock` | Interface (`type`) | None | Compile conformance |
+| `G03-F07` | `src/shared/contracts/logger.contract.ts` | `LogLevel`, `Logger` | Type / Interface | `F01` (`type`) | Compile conformance |
+| `G03-F08` | `src/shared/contracts/index.ts` | Re-export type-only من `F06`–`F07` | Type-only barrel | `F06`–`F07` | Type compile check |
+| `G03-F09` | `src/shared/utils/guard.utils.ts` | `isPlainRecord`, `isNonEmptyString` | Runtime functions | `F01` (`type`) | `G03-UT-01`–`08` |
+| `G03-F10` | `src/shared/utils/object.utils.ts` | `safePick` | Runtime function | `F01` (`type`) | `G03-UT-09`–`13` |
+| `G03-F11` | `src/shared/utils/error.utils.ts` | `normalizeUnknownError` | Runtime function | `F04` (`type`), `F09` | `G03-UT-14`–`18` |
+| `G03-F12` | `src/shared/utils/collection.utils.ts` | `deduplicateStrings` | Runtime function | None | `G03-UT-19`–`21` |
+| `G03-F13` | `src/shared/utils/number.utils.ts` | `clampNumber` | Runtime function | None | `G03-UT-22`–`26` |
+| `G03-F14` | `src/shared/utils/index.ts` | Re-export named functions من `F09`–`F13` | Runtime barrel | `F09`–`F13` | Import & side-effect check |
+
+---
+
+## 13. G03.05 — Integration & Dependency Rules
+
+### 13.1 Actual Resource Dependencies (Diagram 05)
+
+```mermaid
+flowchart LR
+    ERR_U["error.utils.ts (normalizeUnknownError)"] --> GUARD_U["guard.utils.ts (isPlainRecord, isNonEmptyString)"]
+    ERR_U -.->|type-only| ERR_T["error-info.types.ts"]
+    GUARD_U -.->|type-only| REC_T["record.types.ts"]
+    OBJ_U["object.utils.ts (safePick)"] -.->|type-only| REC_T
+    LOG_C["logger.contract.ts (Logger)"] -.->|type-only| REC_T
+```
+
+*(المخطط خالٍ تمامًا من الدورات: اعتماد تشغيلي داخلي واحد فقط `error.utils.ts → guard.utils.ts` وبقية الاعتماديات `type-only` تُمحى وقت الترجمة).*
+
+### 13.2 Consumer Integration Matrix & Diagram 06
+
+| Resource | G04 (Config) | G05 (DB) | G06 (Modules) | G07 (ModMgr) | G08 (APIEng) | G09 (Boot) | Basis |
+|---|---|---|---|---|---|---|---|
+| `PlainRecord` / `ReadonlyPlainRecord` | Proposed | Conditional | Proposed | Proposed | Proposed | Conditional | General record narrowing |
+| `JsonValue` family | Proposed | Proposed | Proposed | Not required | Proposed | Conditional | JSON-safe snapshots/metadata |
+| `OperationResult` | Proposed | Not required | Proposed | Proposed | Conditional | Not required | Expected non-throwing outcomes |
+| `NormalizedErrorInfo` + `normalizeUnknownError` | Proposed | Proposed | Conditional | Proposed | Proposed | Proposed | Safe `unknown` catch narrowing |
+| `Clock` | Not required | Proposed | Proposed | Not required | Proposed | Proposed | Deterministic time & monotonic durations |
+| `Logger` | Proposed | Proposed | Conditional | Proposed | Proposed | Proposed | Engine-independent logging boundary |
+| `isPlainRecord` / `isNonEmptyString` | Proposed | Conditional | Proposed | Proposed | Proposed | Conditional | Untrusted input guards |
+| `safePick` | Proposed | Not required | Proposed | Not required | Proposed | Not required | Safe allowlist projection |
+| `deduplicateStrings` | Proposed | Not required | Conditional | Proposed | Conditional | Not required | Stable unique string lists |
+| `clampNumber` | Proposed | Proposed | Not required | Not required | Proposed | Not required | Safe finite numeric clamping |
+
+```mermaid
+flowchart TB
+    G04["G04 Core Config"] & G05["G05 Database"] & G06["G06 Modules"] & G07["G07 Module Manager"] & G08["G08 API Engine"] & G09["G09 Bootstrap"]
+    SH_T["shared/types/ (4 Types)"]
+    SH_C["shared/contracts/ (Clock, Logger)"]
+    SH_U["shared/utils/ (6 Utilities)"]
+
+    G04 & G05 & G06 & G07 & G08 & G09 --> SH_T
+    G04 & G05 & G07 & G08 & G09 --> SH_C
+    G04 & G05 & G06 & G07 & G08 & G09 --> SH_U
+```
+
+### 13.3 Cross-Group Coordination, External Dependencies & Governance
+
+- **Availability Boundary (`G07` & `G08`):** يحتاج `RequestDispatcher` (`G08`) إلى واجهة `AvailabilityReader` محقونة دون معرفة تفاصيل `ModuleManager` (`G07`)؛ يُحفظ هذا العقد للتنسيق بين `G07` و`G08` (مع إمكانية تقييم استضافة الواجهة المحايدة لاحقًا) دون تثبيت توقيعه أو `AvailabilitySnapshot` أو `GET /system/capabilities` في `G03`.
+- **Frontend Independence:** لا يستورد `backend/src/shared/` أي ملف من الفرونت إند (`G10`)، ولا تُنشأ حزمة مشتركة بين المستودعين؛ توافق الشبكة يُدار في `G24`.
+- **External Dependencies:** `0` حزم خارجية؛ جميع الموارد تعتمد على JavaScript/TypeScript القياسية فقط.
+- **Promotion & Demotion:** يُرقّى المورد المحلي إلى `shared/` فقط بعد إزالة اعتمادياته الخاصة وتوثيق عموميته، ويُنقل خارج `shared/` فور ثبوت اختصاصه بنظام أو موديول معين.
+
+---
+
+## 14. Security, Reliability and Technical Quality
+
+- **Prototype Pollution (`safePick`):** حظر صريح للمفاتيح `__proto__`, `constructor`, `prototype` واستخدام `Object.prototype.hasOwnProperty` مع `Object.defineProperty`.
+- **Sensitive Data (`Logger`, `normalizeUnknownError`):** عدم تضمين `stack` افتراضيًا، عدم تسجيل أي بيانات سرية داخل الأدوات، ومنع التسجيل الخفي داخل الدوال المساعدة.
+- **Performance & Concurrency:** جميع الدوال عديمة الحالة (`Stateless`)، بلا كاش مخفي، بلا استدعاء عودي (`Recursion`)، وبزمن خطي `O(n)` أو ثابت `O(1)`.
+- **Side-Effect-Free Imports:** استيراد أي ملف من `src/shared/` لا يفتح اتصالًا، ولا يشغّل مؤقتًا، ولا يقرأ بيئة التشغيل، ولا يعدّل أي حالة عامة.
+
+---
+
+## 15. G03.06 — Testing & Acceptance
+
+- **Type-Level Tests (`G03-TT-01` – `G03-TT-06`):** 6 حالات فحص وقت الترجمة عبر `tsc --noEmit` (دون إضافة مكتبة اختبار أنواع إضافية).
+- **Contract Verification:** فحص مطابقة التواقيع وقت الترجمة لـ `Clock` و`Logger`، بينما تُختبر الضمانات السلوكية (رتابة `nowMonotonicMs` وعدم رمي `Logger`) في اختبارات مزوّداتها (`G08`, `G09`).
+- **Utility Unit Tests (`G03-UT-01` – `G03-UT-26`):** 26 حالة اختبار محددة بالمدخلات والمخرجات والأخطاء المتوقعة في §10 أعلاه.
+- **Architecture Boundary Tests (`G03-AT-01` – `G03-AT-04`):**
+  - `G03-AT-01`: التحقق الساكن من غياب أي استيراد من `src/shared/` نحو `core/`, `infrastructure/`, `modules/`, `express`, أو `pg`.
+  - `G03-AT-02`: التحقق من خلو `src/shared/` من الدورات (`0 Circular Imports`).
+  - `G03-AT-03`: مطابقة الصادرات العامة في `types/index.ts`, `contracts/index.ts`, و`utils/index.ts` لجدول §12.
+  - `G03-AT-04`: التحقق من أن استيراد `src/shared/utils` لا يُحدث أي آثار جانبية (`Zero Side Effects`).
+- **Proposed Test Placement (`G02`):** اختبارات الوحدة قرب المصدر أو ضمن `tests/unit/shared/`، واختبارات الحدود ضمن `tests/architecture/` (يُثبّت المسار النهائي عند التنفيذ باستخدام `Vitest` حال اعتماده في `G01`).
+
+---
+
+## 16. Implementation Readiness
+
+### 16.1 Resource Readiness Matrix
+
+| Resource | Target File | Prerequisites | Complexity | Test Cases | Readiness |
+|---|---|---|---|---|---|
+| `G03-TYPE-01`..`04` | `src/shared/types/*.ts` | TypeScript `strict: true` | Low | `G03-TT-01`–`06` | `Ready after owner approval` |
+| `G03-CONT-01`..`02` | `src/shared/contracts/*.ts` | `G03-TYPE-01` | Low | Compile conformance | `Ready after owner approval` |
+| `G03-UTIL-01`..`06` | `src/shared/utils/*.ts` | `G03-TYPE-01`, `G03-TYPE-04` | Low | `G03-UT-01`–`26` | `Ready after owner approval` |
+| `AvailabilityReader` | Coordinated (`G07`/`G08`) | `G07` & `G08` design | Medium | TBD in `G07`/`G08` | `Deferred` |
+
+### 16.2 Suggested Implementation Sequence (G03 Only)
+
+1. إنشاء ملفات `src/shared/types/` (`record`, `json`, `result`, `error-info`) ثم `types/index.ts`.
+2. إنشاء ملفات `src/shared/contracts/` (`clock`, `logger`) ثم `contracts/index.ts`.
+3. إنشاء الدوال المستقلة في `src/shared/utils/` (`guard`, `object`, `collection`, `number`).
+4. إنشاء `error.utils.ts` المعتمد على `guard.utils.ts` ثم `utils/index.ts`.
+5. إضافة اختبارات `G03-TT-01`–`06`، `G03-UT-01`–`26`، و`G03-AT-01`–`04` وتشغيل `typecheck` و`lint` و`test`.
+
+### 16.3 AI Coding Agent Handoff
+
+- **Authoritative Spec:** `docs/technical-design/G03_Backend_Shared_Resources.md` (مع المرجعية لـ `Final_Backend_Architecture_Report_Updated.md`, `G01`, `G02`).
+- **Authorized Scope:** إنشاء الـ 14 ملفًا المحددة في §11 و§12 داخل `src/shared/` فقط واختباراتها الموافقة.
+- **Fixed Decisions (Do Not Alter):** أسماء الملفات والرموز المصدرة، التواقيع الدقيقة، حظر `any` و`__proto__`/`constructor`/`prototype`، عدم تضمين `stack` في `NormalizedErrorInfo`، ورمي `RangeError` في `clampNumber`.
+- **Local Freedom:** أسماء المتغيرات الداخلية وصياغة الحلقات المكافئة دون تغيير السلوك الملحوظ.
+- **Must Not Implement:** أي عقود من `G05`/`G07`/`G08`، أي `Manager`/`Registry`/`Factory`، أو أي حزم خارجية.
+
+---
+
+## 17. Engineering Decision Register
+
+| Decision ID | Decision | Rationale | Alternatives Considered | Impact | Status |
+|---|---|---|---|---|---|
+| `G03-DEC-01` | اعتماد كتالوج مصغّر (4 Types, 2 Contracts, 6 Utils) بلا حزم خارجية | يغطي الاحتياجات العابرة لـ `G04`–`G09` دون تضخم أو اعتماديات خارجية | مكتبات عامة (`lodash`) أو إطار أدوات واسع | صيانة بسيطة وتصفير مخاطر الحزم في `shared/` | `Proposed` |
+| `G03-DEC-02` | وضع `Clock` و`Logger` كواجهتين نقيتين في `shared/contracts/` | يمكّن `G04`/`G05`/`G07`/`G09` من الزمن والتسجيل دون استيراد `G08` | استيراد `LoggingManager` مباشرة (مخالف للحدود) | يحفظ اتجاه الاعتماديات ويسهّل الاختبار الحتمي | `Proposed` |
+| `G03-DEC-03` | استخدام فهارس على مستوى الفئة (`types/index.ts`, `contracts/index.ts`, `utils/index.ts`) دون `shared/index.ts` جذري | يمنع التحميل الكلي غير الضروري والـ barrel المكرر | `shared/index.ts` واحد أو استيراد مباشر لكل ملف | استيراد واضح ومنضبط وفق `G02` | `Proposed` |
+| `G03-DEC-04` | استبعاد `AvailabilityReader` و9 عقود `API Engine` وعقود `DB` و`BaseError` | حفظ الملكية المعمارية للأنظمة المالكة (`G05`, `G07`, `G08`) | وضع جميع العقود في `shared/contracts/` | يمنع الازدواجية وتضخم `shared/` | `Proposed` |
+
+---
+
+## 18. Pending and Deferred Decisions
+
+- **Non-Blocking Owner Approvals for `G03`:** اعتماد كتالوج `G03` (12 موردًا في 14 ملفًا)، واعتماد أدوات الاختبار (`Vitest` في `G01`) واختصار `@/` (`G02`).
+- **Deferred Upper-Layer Decisions (Not Blocking `G03`):**
+  - `AvailabilityReader` / `AvailabilitySnapshot` / `GET /system/capabilities` ← `G07`, `G08`, `G24`.
+  - العقود التسعة لـ `API Engine` و`ExecutionContext` و`GatewayStatus` ← `G08`.
+  - عقود `Database Infrastructure` و`MigrationRunner` ← `G05`.
+  - عقود `Pagination`/`Sorting`/`Filtering` الشبكية ← `G08`, `G13`, `G24`.
+
+---
+
+## 19. Architecture Compatibility Review
+
+- **Aligned:** يحفظ `G03` الفئات الثلاث المعتمدة (`types/`, `contracts/`, `utils/`) في `BE Report §3 L82–L85`، واتجاه `core/infrastructure/modules → shared` فقط (`§3.2 L107–L110`)، ومبدأ `§2 #5 (L55)` بمنع تسرب منطق الأعمال، واستقلال `Database` (`G05`) و`Module Manager` (`G07`) و`API Engine` (`G08`) و`Modules` (`G06`) دون استحداث أي نظام تشغيلي جديد.
+- **Conflicts Detected:** لا يوجد أي تعارض معماري مع الوثيقة المرجعية أو `G01` أو `G02`.
+
+---
+
+## 20. Final Design Compliance Checklist
+
+- [x] الحفاظ على البنية الثلاثية `src/shared/{types,contracts,utils}/` دون طبقات أو مديرين مستحدثين.
+- [x] تعريف تواقيع TypeScript دقيقة لكل نوع وعقد ودالة مقبولة دون `any` أو placeholders.
+- [x] توثيق الخوارزميات وحالات الحافة وسلوك الأخطاء والآثار الجانبية والأمن لكل دالة مساعدة.
+- [x] توفير 6 حالات اختبار ترجمة (`TT`), و26 حالة اختبار وحدة (`UT`), و4 متطلبات اختبار معماري (`AT`).
+- [x] خلو التصميم من الاعتماديات الخارجية ومن تكرار عقود `G04`–`G09`.
+- [ ] مراجعة واعتماد صاحب المشروع قبل البدء بالتنفيذ الفعلي.
+
+---
+
+## 21. Group Status and Next Step
+
+- **Group Status:** `G03 — Backend Shared Resources — Technical Design Completed — Pending Owner Review`
+- **Next Proposed Work Group:** `G04 — Backend Core Configuration` *(لا يبدأ العمل في `G04` تلقائيًا إلا بعد مراجعة واعتماد هذا التصميم وتوجيه صاحب المشروع)*.
