@@ -9,9 +9,9 @@
 | **Repository** | `rahaal-system` (`https://github.com/ahmedosamaaboalia123-dot/rahaal-system`) |
 | **Group ID** | `G02` |
 | **Project Stage** | Technical Design (`Stage 02 — In Progress`) |
-| **Document Version** | `1.0` |
+| **Document Version** | `1.1` *(Revision 1.1: تصحيحات `F04`, `F08` وتوسيع ضوابط تنفيذ وكلاء الذكاء الاصطناعي — التمييز بين استقلال التطبيقات وتنظيم المستودعات المقترح وتوحيد تتبع القرارات المعلقة)* |
 | **Document Status** | `Draft — Pending Owner Approval` |
-| **Primary Standards Reference** | [G01 — Technology & Engineering Standards](./G01_Technology_And_Engineering_Standards.md) *(حاليًا `Draft — Pending Owner Approval`)* |
+| **Primary Standards Reference** | [G01 — Technology & Engineering Standards](./G01_Technology_And_Engineering_Standards.md) *(Version `1.1` — `Draft — Pending Owner Approval`)* |
 | **Related Architecture** | [Final_Backend_Architecture_Report_Updated.md](../backend-structure-plan/Final_Backend_Architecture_Report_Updated.md)، [# Frontend Architecture — Master.txt](../frontend-structure-plan/%23%20Frontend%20Architecture%20%E2%80%94%20Master.txt) |
 | **Supporting Historical References** | [Backend_Technical_Inventory_Grouped_V1_Renumbered.md](../backend-structure-plan/Backend_Technical_Inventory_Grouped_V1_Renumbered.md)، [Frontend_Technical_Inventory_Grouped_V1_Renumbered.md](../frontend-structure-plan/Frontend_Technical_Inventory_Grouped_V1_Renumbered.md) |
 | **Applicable Groups** | `G03` – `G25` |
@@ -596,7 +596,19 @@ stateDiagram-v2
 1. **Pre-Execution Review:** فحص المستودع والملفات ذات الصلة، وقراءة التصميم التقني ومعايير `G01` واتفاقيات `G02`، وتحديد النطاق والاعتماديات والقرارات المعلقة والاختبارات المطلوبة بعمق متناسب مع حجم المهمة.
 2. **Scope Control & Reuse (`MUST`):** يُمنع تنفيذ ميزات غير مطلوبة، أو استحداث طبقات/مديرين/سجلات/عقود مكررة، أو حذف عمل المستخدم، أو إعادة إنشاء مساحة التحليل الملغاة؛ مع فحص وجود المسؤولية مسبقًا قبل إنشاء أي مكون جديد.
 3. **Missing Decisions:** التمييز بين تفصيل تنفيذي محلي آمن (يُوثق كافتراض) وبين قرار معماري (يُرفع للاعتماد دون اختراع عقود عامة أو نماذج ملكية).
-4. **Validation & Reporting:** تشغيل التحقق المناسب وإعلان النتائج الصادقة (`Passed`, `Failed`, `Partially Verified`, `Not Executed`, `Blocked`) ضمن تقرير تنفيذي واضح.
+4. **Validation & Reporting:** تشغيل التحقق المناسب وإعلان النتائج الصادقة (`Passed`, `Failed`, `Partially Verified`, `Not Executed`, `Blocked`) ضمن تقرير تنفيذي واضح، مع فصل نتائج التنفيذ الفعلي عن مواصفات الاختبار.
+5. **Mandatory AI Engineering Execution Controls (`G02-AI-02`):**
+   - قراءة العقد المرجعي المعتمد قبل استهلاكه؛ وعدم استنتاج التوقيعات العامة من أسماء المكونات.
+   - عدم افتراض اعتماد أي تقنية مقترحة (`Proposed`) قبل موافقة صاحب المشروع.
+   - عدم استبدال عقد مشترك صمتًا، وعدم معاملة الأمثلة التوضيحية (`Illustrative Examples`) كتصميم إلزامي.
+   - عدم حل تعارض معماري جوهري بدافع سهولة التنفيذ.
+   - فحص جميع المستهلكين اللاحقين فور تعديل أي عقد سابق (`Cross-Group Contract Check`).
+   - التمييز الصريح بين غياب التصميم (`Missing Design`) وغياب التنفيذ (`Missing Implementation`).
+
+### 16.1 Cross-Document Pending Decision Traceability Convention (`F08`)
+
+لتفادي تضارب نسخ القرارات المعلقة عبر `G01`–`G25` دون إنشاء سجل مستقل جديد، يحتفظ كل قرار معلق جوهري بملكية واحدة لدى المجموعة المالكة، وتُشير إليه المجموعات الأخرى باستخدام الحقول الستة التالية:
+`Decision ID` | `Owning Group` | `Decision Status` | `Affected Groups` | `Implementation Impact` | `Required Future Action`.
 
 ---
 
@@ -677,12 +689,12 @@ flowchart LR
 
 ## 22. Engineering Compliance Checklist
 
-- [ ] الفصل التام بين مستودع التوثيق ومستودعات التطبيقات وعدم استيراد الكود عبر المستودعات.
+- [ ] حفظ استقلال تطبيقي الباك إند والفرونت إند ومنع استيراد الكود المباشر بينهما (`Architecture Baseline`)، مع إبقاء تنظيم المستودعات الثلاثة وأسماء `rahaal-backend`/`rahaal-frontend` وتخصيص `rahaal-system` الدائم للتوثيق فقط قرارات تنظيمية مقترحة (`Proposed — Pending Owner Approval`) (`F04`).
 - [ ] الالتزام بمناطق الباك إند والفرونت إند المعتمدة دون إضافة مناطق جذرية غير مصرح بها.
 - [ ] احترام أضيق نطاق ملكية للملفات، والالتزام بقواعد التسمية واللواحق الدلالية من `G01` و`G02`.
 - [ ] استهلاك الواجهات العامة (`index.ts`/`index.js`) ومنع الوصول إلى التفاصيل الداخلية أو مستودعات موديول آخر.
 - [ ] حماية ملفات البيئة والأسرار، واستبعاد المخرجات المولدة من Git.
-- [ ] التزام وكلاء الذكاء الاصطناعي بنطاق المهمة وحظر العمليات التخريبية أو الرفع التلقائي غير المفوض.
+- [ ] التزام وكلاء الذكاء الاصطناعي بضوابط `G02-AI-01` و`G02-AI-02` وحظر العمليات التخريبية أو الرفع التلقائي غير المفوض.
 
 ---
 

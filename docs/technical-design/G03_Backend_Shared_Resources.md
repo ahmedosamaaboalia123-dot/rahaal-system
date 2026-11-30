@@ -8,12 +8,12 @@
 | **Project** | Rahaal System — Reusable ERP Architecture |
 | **Repository** | `rahaal-system` (`https://github.com/ahmedosamaaboalia123-dot/rahaal-system`) |
 | **Group ID** | `G03` |
-| **Version** | `1.0` |
+| **Version** | `1.1` *(Revision 1.1: تصحيحات `F09`–`F18` — تصحيح عقد `safePick` و`isPlainRecord` و`normalizeUnknownError` وتوحيد مستويات `Logger` وإزالة `as any` وتحديث مراجعة الضرورة والروابط الداخلية)* |
 | **Project Stage** | Technical Design (`Stage 02 — In Progress`) |
 | **Status** | `Draft — Pending Owner Review` |
 | **Primary Architecture** | [Final_Backend_Architecture_Report_Updated.md](../backend-structure-plan/Final_Backend_Architecture_Report_Updated.md) |
-| **Engineering Standards** | [G01 — Technology & Engineering Standards](./G01_Technology_And_Engineering_Standards.md) *(Version `1.0` — `Draft — Pending Owner Approval`)* |
-| **Development Conventions** | [G02 — Project Structure & Development Conventions](./G02_Project_Structure_And_Development_Conventions.md) *(Version `1.0` — `Draft — Pending Owner Approval`)* |
+| **Engineering Standards** | [G01 — Technology & Engineering Standards](./G01_Technology_And_Engineering_Standards.md) *(Version `1.1` — `Draft — Pending Owner Approval`)* |
+| **Development Conventions** | [G02 — Project Structure & Development Conventions](./G02_Project_Structure_And_Development_Conventions.md) *(Version `1.1` — `Draft — Pending Owner Approval`)* |
 | **Supporting Historical Reference** | [Backend_Technical_Inventory_Grouped_V1_Renumbered.md](../backend-structure-plan/Backend_Technical_Inventory_Grouped_V1_Renumbered.md) (`BE-G043`: `BE-C105`, `BE-C106`, `BE-C107`) |
 | **Target Source Directory** | `src/shared/` |
 | **Primary Consumers** | `G04` – `G09` |
@@ -156,18 +156,18 @@ flowchart TB
 
 | Resource ID | Resource Name | Category | Target File | Responsibility | Primary Consumers | Dependencies | Design Status | Source Basis |
 |---|---|---|---|---|---|---|---|---|
-| `G03-TYPE-01` | `PlainRecord`, `ReadonlyPlainRecord` | Type | `src/shared/types/record.types.ts` | تمثيل سجل كائن نصي المفاتيح عام وقابل للقراءة فقط | `G04`, `G06`, `G07`, `G08`, `G03` | None | `Proposed` | Cross-system need (`G01-CODE-05`) |
-| `G03-TYPE-02` | `JsonPrimitive`, `JsonValue`, `JsonObject`, `JsonArray` | Type | `src/shared/types/json.types.ts` | تمثيل البيانات القابلة للتسلسل بـ JSON بشكل مقروء فقط | `G04`, `G05`, `G06`, `G08` | None | `Proposed` | Cross-system need (`G01-COMM-05`) |
-| `G03-TYPE-03` | `OperationResult<TValue, TError>` | Type | `src/shared/types/result.types.ts` | تمثيل اتحاد مميز لنتائج العمليات المتوقعة (نجاح/فشل) | `G04`, `G06`, `G07` | None | `Proposed` | Cross-system need (`G01-ERR-03`) |
-| `G03-TYPE-04` | `NormalizedErrorInfo` | Type | `src/shared/types/error-info.types.ts` | تمثيل آمن وموحد لمعلومات الخطأ الملتقط دون stack trace | `G04`, `G05`, `G07`, `G08`, `G09` | None | `Proposed` | Cross-system need (`G01-ERR-02`) |
-| `G03-CONT-01` | `Clock` | Contract | `src/shared/contracts/clock.contract.ts` | واجهة زمن محقونة تفصل زمن الساعة (`Epoch`) عن الزمن الرتيب (`Monotonic`) | `G05`, `G06`, `G08`, `G09` | None | `Proposed` | `BE Report §22.3 (SH-29 L1352)` + Testability |
-| `G03-CONT-02` | `Logger`, `LogLevel` | Contract | `src/shared/contracts/logger.contract.ts` | واجهة تسجيل تشغيلي مهيكلة ومحايدة تمنع اعتماد Core/DB على API Engine | `G04`, `G05`, `G07`, `G08`, `G09` | `G03-TYPE-01` (`type`) | `Proposed` | `BE Report §3.2, §7.6 L350`; `G01-OBS` |
-| `G03-UTIL-01` | `isPlainRecord` | Utility | `src/shared/utils/guard.utils.ts` | فحص حارس نوع آمن لتمييز الكائن البسيط عن `null`/المصفوفات/الأصناف | `G04`, `G06`, `G08` | `G03-TYPE-01` (`type`) | `Proposed` | Cross-system need (`G01-CODE-05`) |
-| `G03-UTIL-02` | `isNonEmptyString` | Utility | `src/shared/utils/guard.utils.ts` | فحص حارس نوع للنص غير الفارغ بعد إزالة المسافات الطرفية | `G04`, `G07`, `G08` | None | `Proposed` | Cross-system need |
-| `G03-UTIL-03` | `safePick` | Utility | `src/shared/utils/object.utils.ts` | إسقاط حقول محددة بأمان ضد `Prototype Pollution` ودون تعديل الأصل | `G04`, `G06`, `G08` | `G03-TYPE-01` (`type`) | `Proposed` | `G01-SEC-05`, `G03 §73` |
-| `G03-UTIL-04` | `normalizeUnknownError` | Utility | `src/shared/utils/error.utils.ts` | تحويل أي قيمة `unknown` ملتقطة إلى `NormalizedErrorInfo` آمن | `G04`, `G05`, `G07`, `G08`, `G09` | `G03-TYPE-04`, `G03-UTIL-01`, `G03-UTIL-02` | `Proposed` | `G01-ERR-02`, `G01-CODE-05` |
-| `G03-UTIL-05` | `deduplicateStrings` | Utility | `src/shared/utils/collection.utils.ts` | إزالة تكرار النصوص مع حفظ الترتيب الأول ودون تعديل المصفوفة الأصلية | `G04`, `G07`, `G08` | None | `Proposed` | `BE Report §4.1` (`dependsOn` lists) |
-| `G03-UTIL-06` | `clampNumber` | Utility | `src/shared/utils/number.utils.ts` | حصر رقم منتهٍ ضمن مجال `[min, max]` مع حارس صارم ضد `NaN`/`Infinity` | `G04`, `G05`, `G08` | None | `Proposed` | Cross-system operational bounds |
+| `G03-TYPE-01` | `PlainRecord`, `ReadonlyPlainRecord` | Type | `src/shared/types/record.types.ts` | تمثيل سجل كائن نصي المفاتيح عام وقابل للقراءة فقط | `G04`, `G05`, `G06`, `G07`, `G08`, `G03` | None | `Proposed — Required Now` | Cross-system need (`G01-CODE-05`) |
+| `G03-TYPE-02` | `JsonPrimitive`, `JsonValue`, `JsonObject`, `JsonArray` | Type | `src/shared/types/json.types.ts` | تمثيل البيانات القابلة للتسلسل بـ JSON بشكل مقروء فقط | `G06`, `G08` *(Future)* | None | `Conditional — Future Consumers` | Cross-system need (`G01-COMM-05`) |
+| `G03-TYPE-03` | `OperationResult<TValue, TError>` | Type | `src/shared/types/result.types.ts` | تمثيل اتحاد مميز لنتائج العمليات المتوقعة (نجاح/فشل) | `G04`, `G05`, `G06`, `G07` | None | `Proposed — Required Now` | Cross-system need (`G01-ERR-03`) |
+| `G03-TYPE-04` | `NormalizedErrorInfo` | Type | `src/shared/types/error-info.types.ts` | تمثيل تشخيصي محدود وآمن لخطأ ملتقط دون رسالة خام أو `cause` أو `stack` | `G05`, `G07`, `G08`, `G09` | None | `Proposed — Required Now` | Cross-system need (`G01-ERR-02`) |
+| `G03-CONT-01` | `Clock` | Contract | `src/shared/contracts/clock.contract.ts` | واجهة زمن محقونة تفصل زمن الساعة (`Epoch`) عن الزمن الرتيب (`Monotonic`) | `G05`, `G06`, `G08`, `G09` | None | `Proposed — Required Now` | `BE Report §22.3 (SH-29 L1352)` + Testability |
+| `G03-CONT-02` | `Logger`, `LogLevel` | Contract | `src/shared/contracts/logger.contract.ts` | واجهة تسجيل تشغيلي مهيكلة ومحايدة بجميع المستويات الستة (`trace`..`fatal`) | `G04` (`LogLevel`), `G05`, `G07`, `G08`, `G09` | `G03-TYPE-01` (`type`) | `Proposed — Required Now` | `BE Report §3.2, §7.6 L350`; `G01-OBS` |
+| `G03-UTIL-01` | `isPlainRecord` | Utility | `src/shared/utils/guard.utils.ts` | فحص حارس نوع آمن ومحصن ضد أخطاء الانعكاس لتمييز الكائن البسيط | `G04`, `G06`, `G08` | `G03-TYPE-01` (`type`) | `Proposed — Required Now` | Cross-system need (`G01-CODE-05`) |
+| `G03-UTIL-02` | `isNonEmptyString` | Utility | `src/shared/utils/guard.utils.ts` | فحص حارس نوع للنص غير الفارغ بعد إزالة المسافات الطرفية | `G04`, `G05`, `G07`, `G08` | None | `Proposed — Required Now` | Cross-system need |
+| `G03-UTIL-03` | `safePick` | Utility | `src/shared/utils/object.utils.ts` | إسقاط خصائص بيانات مملوكة قابلة للعد بأمان في كائن `null`-prototype | `G06`, `G08` *(Future)* | `G03-TYPE-01` (`type`) | `Conditional — Future Consumers` | `G01-SEC-05`, `G03 §10.3` (`F18`) |
+| `G03-UTIL-04` | `normalizeUnknownError` | Utility | `src/shared/utils/error.utils.ts` | تصنيف آمن لأي قيمة `unknown` إلى `NormalizedErrorInfo` برسائل ثابتة محمية من تسريب الأسرار | `G05`, `G07`, `G08`, `G09` | `G03-TYPE-04`, `G03-UTIL-02` | `Proposed — Required Now` | `G01-ERR-02`, `G01-CODE-05` |
+| `G03-UTIL-05` | `deduplicateStrings` | Utility | `src/shared/utils/collection.utils.ts` | إزالة تكرار النصوص مع حفظ الترتيب الأول ودون تعديل المصفوفة الأصلية | `G04`, `G07`, `G08` | None | `Proposed — Required Now` | `BE Report §4.1` (`dependsOn` lists) |
+| `G03-UTIL-06` | `clampNumber` | Utility | `src/shared/utils/number.utils.ts` | حصر رقم منتهٍ ضمن مجال `[min, max]` مع حارس صارم ضد `NaN`/`Infinity` | `G08` *(Future)* | None | `Conditional — Future Consumers` | Cross-system operational bounds |
 
 ### 7.3 Rejected and Deferred Resources
 
@@ -230,17 +230,16 @@ export type OperationResult<TValue, TError> =
 
 - **Semantics & Invariants:** اتحاد مميز (`Discriminated Union`) بمفتاح `ok`. عند `ok === true` يوجد `value` فقط؛ وعند `ok === false` يوجد `error` فقط. **يُمنع** استخدامه كبديل عن `ResponseContract` أو `ErrorContract` في طبقة HTTP (`G08`).
 
-#### `G03-TYPE-04` — `src/shared/types/error-info.types.ts`
+#### `G03-TYPE-04` — `src/shared/types/error-info.types.ts` (`F13`, `F14`)
 
 ```typescript
 export interface NormalizedErrorInfo {
   readonly name: string;
   readonly message: string;
-  readonly cause?: unknown;
 }
 ```
 
-- **Semantics & Invariants:** `name` و`message` إلزاميان وغير فارغين عند إنتاجهما عبر `normalizeUnknownError`؛ و`cause` اختياري (`undefined` عند عدم توفره). **لا يحتوي على `stack`** لمنع تسريب تتبع المكدس تلقائيًا.
+- **Semantics & Invariants:** تمثيل تشخيصي محدود وآمن؛ `name` و`message` إلزاميان وغير فارغين. **لا يحتوي على `cause` ولا على `stack` ولا ينسخ `error.message` الخام تلقائيًا** لمنع تسريب الأسرار أو سلاسل الاتصال أو بيانات العملاء أو كائنات الأخطاء الخام.
 
 ### 8.3 Compile-Time Verification Cases
 
@@ -296,7 +295,7 @@ export interface Clock {
 
 - **Obligations & Invariants:** كلا الدالتين متزامنتان (`Synchronous`)، ترجعان رقمًا منتهيًا (`Number.isFinite(result) === true`)، لا ترميان استثناءات (`Must not throw`)، ولا تعدّلان أي حالة خارجية. `nowMonotonicMs()` **يجب** ألا تتناقص بين استدعاءين متتاليين داخل نفس العملية (`t2 >= t1`).
 
-#### `G03-CONT-02` — `src/shared/contracts/logger.contract.ts`
+#### `G03-CONT-02` — `src/shared/contracts/logger.contract.ts` (`F15`)
 
 ```typescript
 import type { ReadonlyPlainRecord } from "../types/record.types";
@@ -304,16 +303,18 @@ import type { ReadonlyPlainRecord } from "../types/record.types";
 export type LogLevel = "trace" | "debug" | "info" | "warn" | "error" | "fatal";
 
 export interface Logger {
+  trace(message: string, context?: ReadonlyPlainRecord): void;
   debug(message: string, context?: ReadonlyPlainRecord): void;
   info(message: string, context?: ReadonlyPlainRecord): void;
   warn(message: string, context?: ReadonlyPlainRecord): void;
   error(message: string, context?: ReadonlyPlainRecord): void;
+  fatal(message: string, context?: ReadonlyPlainRecord): void;
 }
 ```
 
 - **Obligations & Invariants:**
-  - **Provider Obligations:** يجب ألا ترمي أي دالة استثناءً يُفشل العملية التجارية (`BE Report §7.6 L350`)، ويجب ألا تعدّل كائن `context` الممرّر من المستدعي، ويجب أن تطبق تنقيح البيانات الحساسة (`Redaction`) في طبقة المزوّد (`G08`).
-  - **Consumer Obligations:** تمرير رسالة موجزة غير حاوية على أسرار (`passwords`, `tokens`, `credentials`, `raw sensitive bodies`) في `message` أو `context`.
+  - **Provider Obligations:** تتطابق دوال الإصدار الستة (`trace`, `debug`, `info`, `warn`, `error`, `fatal`) مع جميع قيم `LogLevel`. يجب ألا ترمي أي دالة استثناءً يُفشل العملية التجارية أو عمليات تنظيف قاعدة البيانات (`BE Report §7.6 L350`)، ويجب ألا تعدّل كائن `context` الممرّر من المستدعي، ويجب أن تطبق تنقيح البيانات الحساسة (`Redaction`) في طبقة المزوّد (`G08`).
+  - **Consumer Obligations:** تمرير رسالة موجزة غير حاوية على أسرار (`passwords`, `tokens`, `credentials`, `raw sensitive bodies`) في `message` أو `context`. **وفي مسارات التنظيف الحرجة (مثل `G05` `finally`/cleanup)، يجب عدم الاعتماد على وعد العقد وحده، بل تحصين استدعاء التسجيل بحيث لا يُخفي الخطأ الأساسي ولا يُوقف تحرير الموارد.**
   - **Verification:** باعتبارهما واجهتين نقيتين (`TypeScript interfaces`), يُتحقق منهما وقت الترجمة (`Compile-Time Conformance`)، بينما تُختبر الضمانات السلوكية (عدم الرمي، الرتابة الزمنية، التنقيح) ضمن اختبارات المزوّدات في `G08` و`G09`.
 
 ---
@@ -322,7 +323,7 @@ export interface Logger {
 
 جميع الدوال التالية **نقية (`Pure`)، حتمية (`Deterministic`)، بلا آثار جانبية (`Zero Side Effects`)، لا تعدّل المدخلات (`Non-Mutating`)، وبلا أي اعتمادية خارجية (`Zero Third-Party Dependencies`)**.
 
-### 10.1 `G03-UTIL-01` — `isPlainRecord` (`src/shared/utils/guard.utils.ts`)
+### 10.1 `G03-UTIL-01` — `isPlainRecord` (`src/shared/utils/guard.utils.ts`) (`F12`)
 
 ```typescript
 import type { PlainRecord } from "../types/record.types";
@@ -330,12 +331,12 @@ import type { PlainRecord } from "../types/record.types";
 export function isPlainRecord(value: unknown): value is PlainRecord;
 ```
 
-- **Responsibility:** التحقق الصارم مما إذا كانت القيمة `unknown` كائنًا عاديًا (`Plain Object`) أو كائنًا بنموذج أولي فارغ (`Object.create(null)`). لا تُعد تحققًا من مخطط (`Schema Validation`).
+- **Responsibility:** التحقق الصارم مما إذا كانت القيمة `unknown` كائنًا عاديًا (`Plain Object`) أو كائنًا بنموذج أولي فارغ (`Object.create(null)`). لا تُعد تحققًا من مخطط (`Schema Validation`)، ولا تضمن أن الوصول المستقبلي لخصائص الكائن خالٍ من الآثار الجانبية.
+- **Cross-Realm & Proxy Limitations (`F12`):** تُقارن الدالة النموذج الأولي بـ `Object.prototype` الخاص بالـ Realm الحالي أو `null`؛ لذا قد تُرفض الكائنات القادمة من `Realm` آخر (`vm` / `iframe`)، كما قد يُفعّل `Proxy` فخ `getPrototypeOf` أثناء الفحص.
 - **Algorithm:**
-  1. إذا كان `typeof value !== "object" || value === null` أرجع `false`.
-  2. احسب `const proto = Object.getPrototypeOf(value)`.
-  3. أرجع `proto === Object.prototype || proto === null`.
-- **Error / Side Effects / Complexity:** لا ترمي أبدًا؛ لا آثار جانبية؛ `O(1)` زمنًا ومساحةً.
+  1. إذا كان `typeof value !== "object" || value === null || Array.isArray(value)` أرجع `false`.
+  2. داخل كتلة `try { const proto = Object.getPrototypeOf(value); return proto === Object.prototype || proto === null; } catch { return false; }`.
+- **Error / Side Effects / Complexity:** لا ترمي أبدًا حتى مع `Proxy` ملغى (`Revoked Proxy`) أو فخ `getPrototypeOf` رامٍ؛ `O(1)` زمنًا ومساحةً.
 - **Concrete Test Cases:**
 
 | Test ID | Input | Expected Output |
@@ -345,6 +346,8 @@ export function isPlainRecord(value: unknown): value is PlainRecord;
 | `G03-UT-03` | `null`, `undefined`, `"x"`, `42`, `true`, `Symbol()` | `false` |
 | `G03-UT-04` | `[]`, `[1, 2]`, `new Date()`, `new Map()`, `new Set()`, `/abc/`, `new Error("e")` | `false` |
 | `G03-UT-05` | `new (class Foo {})()`, `() => {}` | `false` |
+| `G03-UT-05B` | `new Proxy({}, { getPrototypeOf() { throw new Error("trap"); } })` | `false` (لا يرمي) |
+| `G03-UT-05C` | `Proxy.revocable({}, {})` بعد استدعاء `revoke()` | `false` (لا يرمي) |
 
 ### 10.2 `G03-UTIL-02` — `isNonEmptyString` (`src/shared/utils/guard.utils.ts`)
 
@@ -363,38 +366,45 @@ export function isNonEmptyString(value: unknown): value is string;
 | `G03-UT-07` | `""`, `"   "`, `"\t\n"` | `false` |
 | `G03-UT-08` | `null`, `undefined`, `123`, `{}` | `false` |
 
-### 10.3 `G03-UTIL-03` — `safePick` (`src/shared/utils/object.utils.ts`)
+### 10.3 `G03-UTIL-03` — `safePick` (`src/shared/utils/object.utils.ts`) (`F09`, `F10`, `F11`, `F16`)
 
 ```typescript
-import type { PlainRecord } from "../types/record.types";
-
-export function safePick<TObj extends PlainRecord, TKey extends keyof TObj & string>(
+export function safePick<TObj extends object, TKey extends keyof TObj & string>(
   source: TObj,
   keys: readonly TKey[],
-): Pick<TObj, TKey>;
+): Partial<Pick<TObj, TKey>>;
 ```
 
-- **Responsibility:** إنشاء كائن جديد يحتوي فقط على المفاتيح المملوكة صراحةً (`Own Enumerable Properties`) والمسموح بها في `keys`، مع حماية صارمة ضد `Prototype Pollution`. لا تقوم بالنسخ العميق (`Shallow Copy` فقط) ولا تستبدل قواعد الصلاحيات.
+- **Responsibility:** إنشاء كائن `null`-prototype جديد يحتوي فقط على **خصائص البيانات المملوكة والقابلة للعد (`Own Enumerable Data Properties`)** والمسموح بها في `keys` (مفاتيح نصية فقط)، مع إرجاع **`Partial<Pick<TObj, TKey>>`** لأن أي مفتاح قد يُستبعد إذا كان مفقودًا أو موروثًا أو غير قابل للعد أو دالة `getter`/`setter` أو محظورًا.
+- **Null-Prototype & Shallow Reference Semantics (`F10`, `F11`):**
+  - يُنشأ الكائن الناتج عبر `Object.create(null)`؛ وبالتالي **لا يرث من `Object.prototype`** ولا يمتلك دوال موروثة مثل `hasOwnProperty` أو `toString`، وعلى المستهلكين التعامل مع الخصائص كاختيارية (`Partial`).
+  - تنسخ الدالة مراجع القيم سطحيًا (`Shallow Copy`)؛ الكائنات المتداخلة تحتفظ بمراجعها الأصلية.
+  - لا تستدعي الدالة أي `getter` عادي عمدًا لأنها تفحص واصف الخاصية (`Object.getOwnPropertyDescriptor`) وترفض أي خاصية لا تحقق `"value" in descriptor`.
+- **Proxy Limitation & Failure Behavior:** قد يفعّل `Proxy` فخًا أثناء `Object.getOwnPropertyDescriptor`. إذا رمى الانعكاس استثناءً، لا تُرجع الدالة نتيجة جزئية مضللة بل ترمي `new TypeError("safePick failed to inspect source property descriptor.")` برسالة ثابتة آمنة دون الاحتفاظ بالاستثناء الخام.
 - **Algorithm:**
-  1. عرّف مجموعة المفاتيح المحظورة: `FORBIDDEN_KEYS = new Set(["__proto__", "constructor", "prototype"])`.
-  2. أنشئ كائن نتيجة جديدًا `const result: PlainRecord = {}`.
+  1. عرّف `FORBIDDEN_KEYS = new Set(["__proto__", "constructor", "prototype"])`.
+  2. أنشئ `const result = Object.create(null) as Partial<Pick<TObj, TKey>>`.
   3. لكل `key` في `keys`:
      - إذا كان `FORBIDDEN_KEYS.has(key)` تخطَّه (`continue`).
-     - إذا كان `Object.prototype.hasOwnProperty.call(source, key)`:
-       - استخدم `Object.defineProperty(result, key, { value: source[key], enumerable: true, writable: true, configurable: true })`.
-  4. أرجع `result as Pick<TObj, TKey>`.
-- **Error / Side Effects / Security:** لا ترمي لمدخلات مطابقة للنوع؛ لا تعدّل `source` ولا `keys`؛ تمنع تلويث `Object.prototype` وتجاهل الخصائص الموروثة من سلسلة الـ Prototype؛ التعقيد `O(k)` حيث `k = keys.length`.
-- **Concrete Test Cases:**
+     - اقرأ `let descriptor: PropertyDescriptor | undefined;` داخل `try { descriptor = Object.getOwnPropertyDescriptor(source, key); } catch { throw new TypeError("safePick failed to inspect source property descriptor."); }`.
+     - إذا كان `!descriptor || !descriptor.enumerable || !("value" in descriptor)` تخطَّه (`continue` — يستبعد الغائب وغير القابل للعد و`getter`/`setter`).
+     - استخدم `Object.defineProperty(result, key, { value: descriptor.value, enumerable: true, writable: true, configurable: true })`.
+  4. أرجع `result`.
+- **Concrete Test Cases (Zero `as any` — `F16`):**
 
-| Test ID | Input | Expected Output | Side Effect |
+| Test ID | Input / Typed Fixture | Expected Output | Side Effect |
 |---|---|---|---|
-| `G03-UT-09` | `safePick({ a: 1, b: 2, c: 3 }, ["a", "c"])` | `{ a: 1, c: 3 }` | `source` غير معدل |
-| `G03-UT-10` | `safePick({ a: 1 }, ["a", "missing" as any])` | `{ a: 1 }` (لا يضاف `missing`) | None |
-| `G03-UT-11` | `safePick(Object.assign(Object.create({ inherited: 9 }), { own: 1 }), ["own", "inherited" as any])` | `{ own: 1 }` (الموروث مستبعد) | None |
-| `G03-UT-12` | `safePick(JSON.parse('{"__proto__":{"polluted":true},"a":1}'), ["__proto__" as any, "a"])` | `{ a: 1 }` و`({}).polluted === undefined` | `Object.prototype` سليم |
-| `G03-UT-13` | `safePick({ a: 1 }, [])` | `{}` | None |
+| `G03-UT-09` | `safePick({ a: 1, b: 2, c: 3 }, ["a", "c"])` | `{ a: 1, c: 3 }` (`Object.getPrototypeOf(res) === null`) | `source` غير معدل |
+| `G03-UT-10` | `const s: { a: number; missing?: number } = { a: 1 }; safePick(s, ["a", "missing"])` | `{ a: 1 }` (`"missing" in res === false`) | None |
+| `G03-UT-11` | `const proto = { inherited: 9 }; const s = Object.assign(Object.create(proto) as { inherited: number; own: number }, { own: 1 }); safePick(s, ["own", "inherited"])` | `{ own: 1 }` (الموروث مستبعد) | None |
+| `G03-UT-12` | `const raw: Record<string, unknown> = JSON.parse('{"__proto__":{"polluted":true},"a":1}'); safePick(raw, ["__proto__", "constructor", "prototype", "a"])` | `{ a: 1 }` و`Object.prototype` غير ملوث | `Object.prototype` سليم |
+| `G03-UT-13` | `safePick({ a: 1 }, [])` | كائن فارغ بـ `null` prototype | None |
+| `G03-UT-13B` | خاصية غير قابلة للعد (`enumerable: false`) | مستبعدة من الناتج | None |
+| `G03-UT-13C` | خاصية `get secret() { called = true; return 1; }` وخاصية `set only(v) {}` | مستبعدتان و`called === false` | Getter لا يُستدعى |
+| `G03-UT-13D` | `safePick({ a: 1, nested: obj }, ["a", "a", "nested"])` | مفتاح `a` واحد، و`res.nested === obj` (نفس المرجع) | `source` غير معدل |
+| `G03-UT-13E` | `Proxy` يرمي داخل `getOwnPropertyDescriptor` | يرمي `TypeError("safePick failed to inspect source property descriptor.")` | لا نتيجة جزئية |
 
-### 10.4 `G03-UTIL-04` — `normalizeUnknownError` (`src/shared/utils/error.utils.ts`)
+### 10.4 `G03-UTIL-04` — `normalizeUnknownError` (`src/shared/utils/error.utils.ts`) (`F13`, `F14`)
 
 ```typescript
 import type { NormalizedErrorInfo } from "../types/error-info.types";
@@ -405,30 +415,30 @@ export function normalizeUnknownError(
 ): NormalizedErrorInfo;
 ```
 
-- **Responsibility:** تحويل أي قيمة ملتقطة في `catch (error: unknown)` إلى `NormalizedErrorInfo` متوقع وآمن للاستخدام التشخيصي الداخلي دون إرجاع `stack` ودون تنفيذ تسجيل خفي.
+- **Responsibility:** تصنيف أي قيمة ملتقطة في `catch (error: unknown)` إلى `NormalizedErrorInfo` محدود وآمن **دون نسخ `error.message` الخام ودون تسريب `cause` أو `stack` أو نصوص/كائنات سرّية**.
+- **Security & Robustness Guarantees (`F13`, `F14`):**
+  - لا تستخدم الدالة `String(value)` غير المحصن ولا `JSON.stringify(value)` ولا تنسخ `value.message` أو `value.cause` تلقائيًا، ولا تعتمد على تعابير نمطية (`RegExp`) كضمان لإخفاء الأسرار.
+  - تنتج الدالة رسائل تشخيصية ثابتة وآمنة فقط (مثل `"A TypeError occurred."`, `"Unexpected operation failure."`, `"An unknown value was thrown."`) أو `fallbackMessage` الممرّر صراحةً من المستدعي إن كان نصًا غير فارغ.
+  - تُحصّن جميع عمليات الفحص (`instanceof` و`Object.getOwnPropertyDescriptor`) داخل `try/catch` بحيث لا ترمي الدالة أبدًا حتى مع `Revoked Proxy` أو كائن بـ `toString` رامٍ أو مرجع دائري، مع الإقرار بأن التفاعل مع `Proxy` قد يشغّل فخًا.
 - **Algorithm:**
-  1. احسب `const fallback = isNonEmptyString(fallbackMessage) ? fallbackMessage : "Unknown error"`.
-  2. إذا كان `value instanceof Error`:
-     - `name = isNonEmptyString(value.name) ? value.name : "Error"`.
-     - `message = isNonEmptyString(value.message) ? value.message : fallback`.
-     - استخرج `cause` إذا كان `"cause" in value && value.cause !== undefined`.
-     - أرجع `{ name, message, ...(cause !== undefined ? { cause } : {}) }`.
-  3. إذا كان `isPlainRecord(value)`:
-     - `name = isNonEmptyString(value.name) ? value.name : "Error"`.
-     - `message = isNonEmptyString(value.message) ? value.message : fallback`.
-     - أرجع `{ name, message, ...(value.cause !== undefined ? { cause: value.cause } : {}) }`.
-  4. إذا كان `isNonEmptyString(value)` أرجع `{ name: "Error", message: value }`.
-  5. وإلا أرجع `{ name: "Error", message: fallback }`.
-- **Error / Side Effects / Security:** لا ترمي أبدًا (آمنة داخل كتل `catch`)؛ لا تعدّل `value`؛ لا تدرج `stack` أو كائنات الخام غير النصية كرسالة مباشرة.
+  1. احسب `const safeFallback = isNonEmptyString(fallbackMessage) ? fallbackMessage : "Unexpected operation failure."`.
+  2. داخل `try`:
+     - افحص الأنواع القياسية بالترتيب (`TypeError`, `RangeError`, `SyntaxError`, `URIError`, `ReferenceError`, `Error`):
+       - إذا كان `value instanceof TypeError` أرجع `{ name: "TypeError", message: fallbackMessage ? safeFallback : "A TypeError occurred." }`.
+       - إذا كان `value instanceof RangeError` أرجع `{ name: "RangeError", message: fallbackMessage ? safeFallback : "A RangeError occurred." }`.
+       - إذا كان `value instanceof SyntaxError` أرجع `{ name: "SyntaxError", message: fallbackMessage ? safeFallback : "A SyntaxError occurred." }`.
+       - إذا كان `value instanceof Error`: اقرأ واصف `name` بأمان عبر `Object.getOwnPropertyDescriptor(value, "name")` (دون استدعاء getter)، وإلا استخدم `"Error"`، وأرجع `{ name: safeName, message: safeFallback }`.
+     - لأي قيمة أخرى (نص، كائن، رقم، `null`, `undefined`, رمز) لا تنسخ محتواها الخام وأرجع `{ name: "UnknownError", message: fallbackMessage ? safeFallback : "An unknown value was thrown." }`.
+  3. في `catch`: أرجع `{ name: "UnknownError", message: safeFallback }`.
 - **Concrete Test Cases:**
 
 | Test ID | Input | Expected Output |
 |---|---|---|
-| `G03-UT-14` | `new TypeError("Invalid port")` | `{ name: "TypeError", message: "Invalid port" }` (بلا `stack`) |
-| `G03-UT-15` | `new Error("", { cause: "ECONNREFUSED" })` مع `fallbackMessage = "DB failed"` | `{ name: "Error", message: "DB failed", cause: "ECONNREFUSED" }` |
-| `G03-UT-16` | `{ name: "CustomErr", message: "Boom" }` | `{ name: "CustomErr", message: "Boom" }` |
-| `G03-UT-17` | `"Timeout reached"` | `{ name: "Error", message: "Timeout reached" }` |
-| `G03-UT-18` | `null`, `undefined`, `404`, `Symbol("x")`, `""` | `{ name: "Error", message: "Unknown error" }` |
+| `G03-UT-14` | `new TypeError("secret_token=abc")` | `{ name: "TypeError", message: "A TypeError occurred." }` (لا تسريب للرسالة الخام أو `stack`) |
+| `G03-UT-15` | `new Error("postgres://u:pw@h/db", { cause: "raw_secret" })` مع `fallbackMessage = "DB operation failed."` | `{ name: "Error", message: "DB operation failed." }` (لا `cause` ولا رابط اتصال) |
+| `G03-UT-16` | `{ password: "p@ss", message: "raw" }` أو `"bearer_secret_123"` | `{ name: "UnknownError", message: "An unknown value was thrown." }` (لا تسريب) |
+| `G03-UT-17` | كائن بـ `toString() { throw new Error("boom"); }` أو مرجع دائري أو `Revoked Proxy` أو `Error` بـ getter على `name` | `{ name: "UnknownError", message: "An unknown value was thrown." }` أو fallback آمن دون رمي |
+| `G03-UT-18` | `null`, `undefined`, `404`, `Symbol("x")`, `""` | `{ name: "UnknownError", message: "An unknown value was thrown." }` |
 
 ### 10.5 `G03-UTIL-05` — `deduplicateStrings` (`src/shared/utils/collection.utils.ts`)
 
@@ -531,29 +541,28 @@ src/shared/
 
 ```mermaid
 flowchart LR
-    ERR_U["error.utils.ts (normalizeUnknownError)"] --> GUARD_U["guard.utils.ts (isPlainRecord, isNonEmptyString)"]
+    ERR_U["error.utils.ts (normalizeUnknownError)"] --> GUARD_U["guard.utils.ts (isNonEmptyString)"]
     ERR_U -.->|type-only| ERR_T["error-info.types.ts"]
     GUARD_U -.->|type-only| REC_T["record.types.ts"]
-    OBJ_U["object.utils.ts (safePick)"] -.->|type-only| REC_T
     LOG_C["logger.contract.ts (Logger)"] -.->|type-only| REC_T
 ```
 
 *(المخطط خالٍ تمامًا من الدورات: اعتماد تشغيلي داخلي واحد فقط `error.utils.ts → guard.utils.ts` وبقية الاعتماديات `type-only` تُمحى وقت الترجمة).*
 
-### 13.2 Consumer Integration Matrix & Diagram 06
+### 13.2 Consumer Integration Matrix & Necessity Review (`F17`)
 
-| Resource | G04 (Config) | G05 (DB) | G06 (Modules) | G07 (ModMgr) | G08 (APIEng) | G09 (Boot) | Basis |
-|---|---|---|---|---|---|---|---|
-| `PlainRecord` / `ReadonlyPlainRecord` | Proposed | Conditional | Proposed | Proposed | Proposed | Conditional | General record narrowing |
-| `JsonValue` family | Proposed | Proposed | Proposed | Not required | Proposed | Conditional | JSON-safe snapshots/metadata |
-| `OperationResult` | Proposed | Not required | Proposed | Proposed | Conditional | Not required | Expected non-throwing outcomes |
-| `NormalizedErrorInfo` + `normalizeUnknownError` | Proposed | Proposed | Conditional | Proposed | Proposed | Proposed | Safe `unknown` catch narrowing |
-| `Clock` | Not required | Proposed | Proposed | Not required | Proposed | Proposed | Deterministic time & monotonic durations |
-| `Logger` | Proposed | Proposed | Conditional | Proposed | Proposed | Proposed | Engine-independent logging boundary |
-| `isPlainRecord` / `isNonEmptyString` | Proposed | Conditional | Proposed | Proposed | Proposed | Conditional | Untrusted input guards |
-| `safePick` | Proposed | Not required | Proposed | Not required | Proposed | Not required | Safe allowlist projection |
-| `deduplicateStrings` | Proposed | Not required | Conditional | Proposed | Conditional | Not required | Stable unique string lists |
-| `clampNumber` | Proposed | Proposed | Not required | Not required | Proposed | Not required | Safe finite numeric clamping |
+| Resource | Actual Consumers (`G04`/`G05`) | Future Consumers (`G06`–`G09`) | Necessity Status | Basis |
+|---|---|---|---|---|
+| `PlainRecord` / `ReadonlyPlainRecord` | `G04`, `G05` (via `Logger`) | `G06`, `G07`, `G08`, `G09` | **Required Now** | General record narrowing & `Logger` context |
+| `JsonValue` family | None currently | `G06`, `G08` | **Conditional (Future)** | JSON-safe snapshots/metadata |
+| `OperationResult` | `G04`, `G05` | `G06`, `G07` | **Required Now** | Expected non-throwing outcomes |
+| `NormalizedErrorInfo` + `normalizeUnknownError` | `G05` | `G07`, `G08`, `G09` | **Required Now** | Secret-safe `unknown` catch classification |
+| `Clock` | `G05` | `G06`, `G08`, `G09` | **Required Now** | Deterministic epoch & monotonic durations |
+| `Logger` / `LogLevel` | `G04` (`LogLevel`), `G05` (`Logger`) | `G07`, `G08`, `G09` | **Required Now** | Engine-independent 6-level logging boundary |
+| `isPlainRecord` / `isNonEmptyString` | `G04`, `G05` (`isNonEmptyString`) | `G06`, `G07`, `G08` | **Required Now** | Untrusted input guards |
+| `safePick` | None currently | `G06`, `G08` | **Conditional (Future)** | Safe own-enumerable data projection |
+| `deduplicateStrings` | `G04` | `G07`, `G08` | **Required Now** | Stable unique string lists |
+| `clampNumber` | None currently | `G08` | **Conditional (Future)** | Safe finite numeric clamping |
 
 ```mermaid
 flowchart TB
@@ -578,8 +587,8 @@ flowchart TB
 
 ## 14. Security, Reliability and Technical Quality
 
-- **Prototype Pollution (`safePick`):** حظر صريح للمفاتيح `__proto__`, `constructor`, `prototype` واستخدام `Object.prototype.hasOwnProperty` مع `Object.defineProperty`.
-- **Sensitive Data (`Logger`, `normalizeUnknownError`):** عدم تضمين `stack` افتراضيًا، عدم تسجيل أي بيانات سرية داخل الأدوات، ومنع التسجيل الخفي داخل الدوال المساعدة.
+- **Prototype Pollution & Property Safety (`safePick`):** حظر صريح للمفاتيح `__proto__`, `constructor`, `prototype`، إنشاء ناتج بـ `Object.create(null)`، قراءة واصفات البيانات القابلة للعد فقط (`Object.getOwnPropertyDescriptor`) دون استدعاء `getters`، ورمي `TypeError` ثابت عند فشل انعكاس `Proxy`.
+- **Sensitive Data (`Logger`, `normalizeUnknownError`):** عدم تضمين `stack` أو `cause` أو `error.message` الخام افتراضيًا في `NormalizedErrorInfo`، استخدام رسائل تشخيصية ثابتة آمنة، وعدم التسجيل الخفي داخل الدوال المساعدة.
 - **Performance & Concurrency:** جميع الدوال عديمة الحالة (`Stateless`)، بلا كاش مخفي، بلا استدعاء عودي (`Recursion`)، وبزمن خطي `O(n)` أو ثابت `O(1)`.
 - **Side-Effect-Free Imports:** استيراد أي ملف من `src/shared/` لا يفتح اتصالًا، ولا يشغّل مؤقتًا، ولا يقرأ بيئة التشغيل، ولا يعدّل أي حالة عامة.
 

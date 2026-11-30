@@ -8,13 +8,13 @@
 | **Project** | Rahaal System — Reusable ERP Architecture |
 | **Repository** | `rahaal-system` (`https://github.com/ahmedosamaaboalia123-dot/rahaal-system`) |
 | **Group ID** | `G04` |
-| **Version** | `1.0` |
+| **Version** | `1.1` *(Revision 1.1: تصحيحات `F19`–`F29` و`F37` — توافق `NODE_ENV=test` وحماية تعارض بيئة الإنتاج وتقييد `trustProxy` وأهلية ملفات النشر في `V1` وعقود الدوال الداخلية ورفض مفاتيح `overrides` المجهولة وإصلاح أمثلة JSON وتحييد الهوية الافتراضية وحماية عدم تجميد مدخلات المستدعي)* |
 | **Project Stage** | Technical Design (`Stage 02 — In Progress`) |
 | **Status** | `Draft — Pending Owner Review` |
 | **Primary Architecture** | [Final_Backend_Architecture_Report_Updated.md](../backend-structure-plan/Final_Backend_Architecture_Report_Updated.md) |
-| **Engineering Standards** | [G01 — Technology & Engineering Standards](./G01_Technology_And_Engineering_Standards.md) *(Version `1.0` — `Draft — Pending Owner Approval`)* |
-| **Development Conventions** | [G02 — Project Structure & Development Conventions](./G02_Project_Structure_And_Development_Conventions.md) *(Version `1.0` — `Draft — Pending Owner Approval`)* |
-| **Shared Resources Design** | [G03 — Backend Shared Resources](./G03_Backend_Shared_Resources.md) *(Version `1.0` — `Draft — Pending Owner Review`, `Not Implemented`)* |
+| **Engineering Standards** | [G01 — Technology & Engineering Standards](./G01_Technology_And_Engineering_Standards.md) *(Version `1.1` — `Draft — Pending Owner Approval`)* |
+| **Development Conventions** | [G02 — Project Structure & Development Conventions](./G02_Project_Structure_And_Development_Conventions.md) *(Version `1.1` — `Draft — Pending Owner Approval`)* |
+| **Shared Resources Design** | [G03 — Backend Shared Resources](./G03_Backend_Shared_Resources.md) *(Version `1.1` — `Draft — Pending Owner Review`, `Not Implemented`)* |
 | **Supporting Historical Reference** | [Backend_Technical_Inventory_Grouped_V1_Renumbered.md](../backend-structure-plan/Backend_Technical_Inventory_Grouped_V1_Renumbered.md) (`BE-C003`, `BE-C038`) |
 | **Target Source Directory** | `src/core/config/` |
 | **Primary Consumer** | `G09` — Application Bootstrap (`src/core/bootstrap.ts`) |
@@ -294,21 +294,23 @@ flowchart LR
 | # | Env Variable | Target Field | Raw Format | Required In `dev`/`test` | Required In `staging`/`prod` | Safe Default | Sensitive |
 |---|---|---|---|---|---|---|---|
 | 1 | `APP_ENV` | `environment` | Enum (`development\|testing\|staging\|production`) | No | No *(defaults to `development` if neither `APP_ENV` nor `NODE_ENV` is set)* | `"development"` | No |
-| 2 | `NODE_ENV` | `environment` *(fallback only if `APP_ENV` is `undefined`)* | Enum (`development\|testing\|staging\|production`) | No | No | Fallback only | No |
-| 3 | `APP_DEPLOYMENT_PROFILE` | `deploymentProfile` | Enum (5 approved profiles) | No | **Yes** | `"local-development"` *(dev/test only)* | No |
-| 4 | `APP_NAME` | `applicationName` | Trimmed string (`1..64`) | No | No | `"rahaal-erp"` | No |
-| 5 | `APP_SERVICE_NAME` | `serviceName` | Trimmed string (`1..64`) | No | No | `"rahaal-backend"` | No |
+| 2 | `NODE_ENV` | `environment` *(fallback only if `APP_ENV` is `undefined`; also checked for production conflict `F20`)* | Exact values: `development`, `test`→`testing`, `testing`, `staging`, `production` (`F19`) | No | No | Fallback only | No |
+| 3 | `APP_DEPLOYMENT_PROFILE` | `deploymentProfile` | 5 architectural profiles; **`V1` supports only `local-development` & `single-instance-production`** (`F22`) | No | **Yes** | `"local-development"` *(dev/test only)* | No |
+| 4 | `APP_NAME` | `applicationName` | Trimmed string (`1..64`) | No | No | `"erp-application"` *(neutral reusable default `F27`)* | No |
+| 5 | `APP_SERVICE_NAME` | `serviceName` | Trimmed string (`1..64`) | No | No | `"erp-backend"` *(neutral reusable default `F27`)* | No |
 | 6 | `HTTP_HOST` | `http.host` | Trimmed non-empty string (`1..255`) | No | No | `"127.0.0.1"` | No |
 | 7 | `HTTP_PORT` | `http.port` | Strict integer (`1..65535`) | No | **Yes** | `3000` *(dev/test only)* | No |
-| 8 | `HTTP_TRUST_PROXY` | `http.trustProxy` | Strict `"true"` or `"false"` | No | No | `false` | No |
+| 8 | `HTTP_TRUST_PROXY` | `http.trustProxy` | Strict `"false"` in `V1` (`"true"` rejected until `G08/G09` Trusted Proxy Policy `F21`) | No | No | `false` | No |
 | 9 | `LOG_LEVEL` | `logging.level` | `LogLevel` (`trace\|debug\|info\|warn\|error\|fatal`) | No | No | `"debug"` (`dev`), `"warn"` (`test`), `"info"` (`staging`/`prod`) | No |
 | 10 | `APP_ENABLED_MODULES` | `modules.enabled` | Comma-separated lowercase slugs | No | No | `[]` | No |
-| 11 | `DATABASE_URL` | `databaseInput.connectionUrl` | Non-empty `postgres://` or `postgresql://` URI | No | **Yes** | `undefined` *(Never defaulted)* | **Yes** |
-| 12 | `DATABASE_SSL` | `databaseInput.sslEnabled` | Strict `"true"` or `"false"` | No | No | `false` (`dev`/`test`), `true` (`staging`/`prod`) | No |
+| 11 | `DATABASE_URL` | `databaseInput.connectionUrl` | Presence + scheme (`postgres://` or `postgresql://`) transport only; full URL/TLS validation owned by `G05` (`F23`) | No | **Yes** | `undefined` *(Never defaulted)* | **Yes** |
+| 12 | `DATABASE_SSL` | `databaseInput.sslEnabled` | Strict `"true"` or `"false"` (**MUST be `true` in `staging`/`production`** `F37`) | No | No | `false` (`dev`/`test`), `true` (`staging`/`prod`) | No |
 | 13 | `DATABASE_SCHEMA` | `databaseInput.schema` | Optional SQL identifier (`/^[a-z_][a-z0-9_]{0,62}$/`) | No | No | `undefined` | No |
 | 14 | `API_ENGINE_PROFILE` | `apiEngineInput.configProfile` | Lowercase slug (`/^[a-z][a-z0-9-]{0,63}$/`) | No | No | `"default"` | No |
 
-> **ملاحظة حول `NODE_ENV`:** يُعامل `NODE_ENV` كبديل احتياطي (`Fallback`) حصريًا عندما يكون `APP_ENV === undefined`، مع تعيين `"test"` في `NODE_ENV` تلقائيًا إلى `"testing"`؟ **لا** — التعيين الضمني قد يسبب التباسًا؛ لذا يقبل `NODE_ENV` القيم الصريحة الأربع فقط، وفي حال وُجد `APP_ENV` فإنه يسود دائمًا على `NODE_ENV`.
+> **قواعد `NODE_ENV` وتعارض بيئة الإنتاج (`F19`, `F20`):**
+> - عند غياب `APP_ENV` و`overrides.environment`، يقبل بديل `NODE_ENV` القيم الصريحة الدقيقة التالية فقط: `development → development`، `test → testing`، `testing → testing`، `staging → staging`، `production → production` (دون تحويل حالة أحرف غير مقيد).
+> - **حماية تعارض الإنتاج (`F20`):** إذا كان `NODE_ENV === "production"`، **يُرفض** أي حلّ نهائي لـ `environment` إلى `"development"` أو `"testing"` (حتى عبر `overrides`) بخطأ `CROSS_FIELD_CONFLICT`، ويُسمح فقط بـ `"production"` أو `"staging"` (مع قيود أمان الإنتاج الكاملة). وبالمثل إذا كانت البيئة المحلولة `"production"` أو `"staging"` بينما `NODE_ENV` تساوي `"development"` أو `"test"` أو `"testing"`، يُرفض التكوين بخطأ `CROSS_FIELD_CONFLICT`. أما غياب `NODE_ENV` فلا يُبطل بيئة مُعيّنة صراحةً عبر `APP_ENV` أو `overrides`.
 
 ### 7.4 Source Precedence
 
@@ -478,6 +480,8 @@ export type ConfigurationErrorCode =
   | "INVALID_FORMAT"
   | "OUT_OF_RANGE"
   | "INVALID_ENUM"
+  | "UNSUPPORTED_IN_V1"
+  | "UNKNOWN_OVERRIDE_KEY"
   | "CROSS_FIELD_CONFLICT"
   | "UNSAFE_OVERRIDE";
 
@@ -531,8 +535,8 @@ export interface ApplicationConfigLoader {
 |---|---|---|---|---|
 | Root | `environment` | `ApplicationEnvironment` | Required (default `"development"`) | One of 4 approved environments |
 | Root | `deploymentProfile` | `DeploymentProfile` | Required (`dev`/`test` default `"local-development"`) | One of 5 approved profiles; cannot be `"local-development"` in `"production"` |
-| Root | `applicationName` | `string` | Required (default `"rahaal-erp"`) | Trimmed non-empty string, length `1..64` |
-| Root | `serviceName` | `string` | Required (default `"rahaal-backend"`) | Trimmed non-empty string, length `1..64` |
+| Root | `applicationName` | `string` | Required (default `"erp-application"`) | Trimmed non-empty string, length `1..64` |
+| Root | `serviceName` | `string` | Required (default `"erp-backend"`) | Trimmed non-empty string, length `1..64` |
 | `http` | `host` | `string` | Required (default `"127.0.0.1"`) | Trimmed non-empty string, length `1..255`, no whitespace inside |
 | `http` | `port` | `number` | Required (`dev`/`test` default `3000`) | Strict integer, `1 <= port <= 65535` |
 | `http` | `trustProxy` | `boolean` | Required (default `false`) | Strict boolean (`"true"` / `"false"`) |
@@ -670,9 +674,10 @@ function loadApplicationConfig(
 
 ### 9.2 Source Resolution & Merge Semantics
 
-- **الحسم على مستوى الحقل (`Field-Level Resolution`):** تُحسم الأولوية لكل حقل على حدة (`override` → `env` → `default`) دون دمج عميق ضبابي (`No Implicit Deep Merge of Unknown Keys`).
-- **التعامل مع `false` و`0` و`[]`:** القيم الصالحة مثل `trustProxy: false` أو `enabled: []` لا تُعد "مفقودة" أبدًا، وتُحفظ كما هي دون استبدالها بالافتراضي.
-- **مفاتيح البيئة غير المعروفة (`Unknown Env Vars`):** تُتجاهل بأمان لأن `process.env` في أنظمة التشغيل يحتوي طبيعيًا على عشرات المتغيرات الخارجية (`PATH`, `HOME`, `SYSTEMROOT`...).
+- **الحسم على مستوى الحقل (`Field-Level Resolution`):** تُحسم الأولوية لكل حقل على حدة (`override` → `env` → `default`) دون دمج عميق عشوائي (`No Implicit Deep Merge`).
+- **التحقق الصارم من `input.overrides` (`F25`):** تُفحص مفاتيح `overrides` (العليا والمتداخلة) مقابل قائمة المفاتيح المسموحة فقط باستخدام `Object.getOwnPropertyDescriptor` (دون استدعاء `getters`)؛ يُرفض أي مفتاح مجهول (`UNKNOWN_OVERRIDE_KEY`) أو مفتاح خطر (`__proto__`/`constructor`/`prototype` → `UNSAFE_OVERRIDE`) أو قيمة `null` (`INVALID_TYPE`)، بينما يُعد `undefined` فقط غيابًا.
+- **مفاتيح البيئة غير المعروفة (`Unknown Env Vars`):** تُتجاهل بأمان في `input.env` لأن `process.env` في أنظمة التشغيل يحتوي طبيعيًا على متغيرات خارجية (`PATH`, `HOME`, `SYSTEMROOT`...).
+- **ملكية المدخلات وعدم تعديلها (`F29`):** لا تعدّل `loadApplicationConfig()` ولا تجمّد أي كائن أو مصفوفة يمرّرها المستدعي (`input`, `input.env`, `input.overrides`, `overrides.modules.enabled`)؛ بل تنشئ كائنات ومصفوفات مملوكة جديدة (مع نسخ `[...enabledModules]`) وتجمّد المخرج المملوك لها فقط.
 
 ### 9.3 Parsing Rules
 
@@ -700,11 +705,13 @@ function loadApplicationConfig(
 
 - **اختيار نهج التحقق (`G04-DEC-04`):** اعتماد **التحقق الصريح الأصلي (`Native Explicit Validation`)** بدون `Zod` لأن `Zod` ما زالت معلقة الموافقة في `G01`، ولأن عدد حقول `G04` محدود (13 حقلًا) ما يجعل التحقق الأصلي أكثر شفافية وأقل اعتمادية وأدق في منع تسريب الأسرار.
 - **التحقق البنيوي والدلالي (`Structural & Semantic`):** كل حقل يتحقق من النوع، التنسيق، النطاق، والعضوية في التعداد.
-- **التحقق المتقاطع (`Cross-Field Validation`):**
-  1. `environment === "production"` مع `deploymentProfile === "local-development"` → **`CROSS_FIELD_CONFLICT`**.
-  2. `environment === "production"` أو `"staging"` مع `databaseInput.connectionUrl === undefined` → **`MISSING_REQUIRED`**.
-  3. `environment === "production"` مع `http.host === "127.0.0.1"`؟ **مسموح** (قد يعمل خلف Reverse Proxy محلي)، لكن يُوثّق في `ConfigurationDiagnosticSummary`.
-  4. في `overrides`: تمرير `databaseInput.connectionUrl` فارغًا أو غير صالح يُسجَّل كـ `UNSAFE_OVERRIDE` / `INVALID_FORMAT` ولا يسقط إلى `env`.
+- **التحقق المتقاطع وقواعد الأمان (`Cross-Field & V1 Safety Rules` — `F20`, `F21`, `F22`, `F28`, `F37`):**
+  1. **اتساق التجميع (`F28`):** تُحفظ ترتيبية التحقق الحتمية، لا يُضاف أكثر من خطأ واحد لنفس المتطلب الفاشل، ولا تُشغّل قواعد التحقق المتقاطع المعتمدة على حقل فشل تحليله سابقًا.
+  2. **تعارض `NODE_ENV` وبيئة الإنتاج (`F20`):** إذا كان `NODE_ENV === "production"` يُرفض `environment` إذا كان `"development"` أو `"testing"` (`CROSS_FIELD_CONFLICT`)؛ وإذا كان `environment` يساوي `"production"` أو `"staging"` بينما `NODE_ENV` يساوي `"development"` أو `"test"` أو `"testing"` يُرفض أيضًا (`CROSS_FIELD_CONFLICT`).
+  3. **أهلية ملفات النشر في `V1` (`F22`):** تُقبل القيم الخمس معماريًا، لكن `V1` يدعم التشغيل الفعلي لـ `"local-development"` و`"single-instance-production"` فقط؛ اختيار أي من الملفات الثلاثة المستقبلية (`multi-instance-production`, `standalone-service`, `distributed-worker`) يرفضه بـ `UNSUPPORTED_IN_V1` دون استبدال صامت. كما يُرفض `"local-development"` في `"production"` و`"staging"` (`CROSS_FIELD_CONFLICT`).
+  4. **حماية الوكيل الموثوق (`F21`):** في `V1` يُقبل `http.trustProxy === false` فقط؛ تمرير `HTTP_TRUST_PROXY=true` أو `overrides.http.trustProxy === true` يُرفض بـ `UNSUPPORTED_IN_V1` حتى تُصمّم سياسة `G08/G09 — Explicit Trusted Proxy Policy`.
+  5. **إلزامية TLS والرابط في الإنتاج والتجهيز (`F37`):** في `"production"` و`"staging"`، غياب `DATABASE_URL` → `MISSING_REQUIRED`، وتعطيل `DATABASE_SSL=false` → `CROSS_FIELD_CONFLICT` (متطابقًا مع `G05`).
+  6. **حدود مسؤولية `DATABASE_URL` (`F23`):** تتحقق `G04` فقط من الوجود والبادئة (`postgres://`/`postgresql://`)، بينما يملك `G05` التحقق النهائي من بنية الرابط ومعاملاته وسياسة TLS.
 
 ### 9.6 Failure Behavior & Atomic Publication
 
@@ -820,19 +827,32 @@ stateDiagram-v2
 - **K. Testing:** اختبارات `TC-DEF-01` و`TC-DEF-02`.
 - **L. Acceptance:** `staging`/`production` لا تملك افتراضيات لـ `deploymentProfile`, `httpPort`, أو `databaseUrl`.
 
-### 12.3 `G04-COMP-03` — Configuration Parsers (`configuration.parsers.ts`)
-- **A. Responsibility:** تحليل النصوص الخام من `env` والتحقق البدائي من أنواع `overrides` بصرامة وحتمية.
+### 12.3 `G04-COMP-03` — Configuration Parsers (`configuration.parsers.ts`) (`F24`)
+- **A. Responsibility:** تحليل النصوص الخام من `env` والتحقق البدائي من أنواع `overrides` بصرامة وحتمية دون تسريب أسرار.
 - **B. Public Interface:** داخلي فقط (`Internal Only`).
-- **C. Internal Functions:** `parseNonEmptyString`, `parseHostString`, `parseSecretPostgresUrl`, `parseStrictBoolean`, `parsePortInteger`, `parseEnumValue`, `parseSlug`, `parseSlugList`, `parseSqlIdentifier`.
-- **D. Input:** قيمة خام (`string` أو قيمة `override`) + بيانات الحقل (`field`, `envVar`, `source`).
-- **E. Output:** `{ ok: true; value: T } | { ok: false; issue: ConfigurationValidationIssue }`.
-- **F. Internal Algorithm:** تطبيق قواعد القسم `9.3` بدقة (قص الفراغ لغير الأسرار، عدم قص الأسرار، فحص regex صارم للأرقام والمعرّفات، إزالة تكرار القوائم عبر `deduplicateStrings`).
+- **C. Exact Internal Function Signatures (`F24`):**
+```typescript
+type ParseOutcome<T> = { readonly ok: true; readonly value: T } | { readonly ok: false; readonly issue: ConfigurationValidationIssue };
+interface ParseFieldMeta { readonly field: string; readonly envVar?: string; readonly source: ConfigurationSourceKind; }
+
+function parseNodeEnvFallback(raw: string, meta: ParseFieldMeta): ParseOutcome<ApplicationEnvironment>;
+function parseNonEmptyString(raw: unknown, maxLen: number, meta: ParseFieldMeta): ParseOutcome<string>;
+function parseHostString(raw: unknown, meta: ParseFieldMeta): ParseOutcome<string>;
+function parseSecretPostgresUrl(raw: unknown, meta: ParseFieldMeta): ParseOutcome<string>;
+function parseStrictBoolean(raw: unknown, meta: ParseFieldMeta): ParseOutcome<boolean>;
+function parsePortInteger(raw: unknown, meta: ParseFieldMeta): ParseOutcome<number>;
+function parseEnumValue<T extends string>(raw: unknown, allowed: readonly T[], meta: ParseFieldMeta): ParseOutcome<T>;
+function parseSlug(raw: unknown, meta: ParseFieldMeta): ParseOutcome<string>;
+function parseSlugList(raw: unknown, meta: ParseFieldMeta): ParseOutcome<readonly string[]>;
+function parseSqlIdentifier(raw: unknown, meta: ParseFieldMeta): ParseOutcome<string>;
+function validateOverrideStructure(overrides: unknown, issues: ConfigurationValidationIssue[]): void;
+```
+- **D. Input / E. Output:** مدخلات خام مع `ParseFieldMeta` تعيد `ParseOutcome<T>` حتمي دون رمي استثناءات.
+- **F. Internal Algorithm:** تطبيق قواعد القسم `9.3` بدقة (قص الفراغ لغير الأسرار، عدم قص الأسرار، `NODE_ENV=test → "testing"`، فحص regex صارم للأرقام والمعرّفات، رفض المفاتيح المجهولة و`null` في `overrides` عبر `Object.getOwnPropertyDescriptor`، وإزالة تكرار القوائم عبر `deduplicateStrings`).
 - **G. Dependencies:** `G04-COMP-01`, `isNonEmptyString`, `deduplicateStrings` (`G03`).
-- **H. State:** دوال نقية عديمة الحالة (`Pure Functions`).
-- **I. Error Behavior:** تعيد `ConfigurationValidationIssue` محددة الكود ولا ترمي استثناءات.
-- **J. Security:** دالة `parseSecretPostgresUrl` لا تُدرج القيمة المرفوضة أبدًا داخل `issue.message`.
-- **K. Testing:** اختبارات `TC-PRS-01` إلى `TC-PRS-09`.
-- **L. Acceptance:** قبول `"true"`/`"false"` فقط، رفض `"1"`/`"0"`/`"yes"`، رفض الكسور و`0` و`65536` في المنفذ.
+- **H. State / I. Error Behavior / J. Security:** دوال نقية عديمة الحالة؛ `parseSecretPostgresUrl` لا تُدرج القيمة المرفوضة أبدًا داخل `issue.message`.
+- **K. Testing:** اختبارات `TC-PRS-01` إلى `TC-PRS-09` و`TC-OVR-01`.
+- **L. Acceptance:** قبول `"true"`/`"false"` فقط، رفض `"1"`/`"0"`/`"yes"`، رفض الكسور و`0` و`65536` في المنفذ، ورفض مفاتيح `overrides` المجهولة.
 
 ### 12.4 `G04-COMP-04` — Configuration Errors & Diagnostics (`configuration.errors.ts`)
 - **A. Responsibility:** بناء كائن `ConfigurationError` المجمّد، تنسيقه للتسجيل الآمن، وإنشاء ملخص التشخيص المنقّح.
@@ -1015,9 +1035,12 @@ flowchart LR
 | `TC-SRC-01` | Source Resolution | `env: { HTTP_PORT: "4000" }`, `overrides: { http: { port: 5000 } }` | `ok: true`, `value.http.port === 5000` (override wins over env). |
 | `TC-SRC-02` | Source Resolution | `env: { HTTP_PORT: "4000" }`, `overrides: {}` | `ok: true`, `value.http.port === 4000` (env wins over default). |
 | `TC-SRC-03` | Source Resolution | `env: {}`, `overrides: {}` | `ok: true`, defaults applied (`environment: "development"`, `http.port: 3000`, `http.host: "127.0.0.1"`). |
-| `TC-SRC-04` | Source Resolution | `env: { APP_ENV: "testing", NODE_ENV: "production" }` | `ok: true`, `value.environment === "testing"` (`APP_ENV` wins over `NODE_ENV`). |
-| `TC-SRC-05` | Source Resolution | `env: { NODE_ENV: "testing" }` (no `APP_ENV`) | `ok: true`, `value.environment === "testing"` (`NODE_ENV` fallback works). |
-| `TC-PRS-01` | Parsing (Boolean) | `env: { HTTP_TRUST_PROXY: "true", DATABASE_SSL: "FALSE" }` | `ok: true`, `http.trustProxy === true`, `databaseInput.sslEnabled === false`. |
+| `TC-SRC-04` | Source Resolution (`F20`) | `env: { APP_ENV: "testing", NODE_ENV: "production" }` | `ok: false`, `CROSS_FIELD_CONFLICT` (production `NODE_ENV` cannot silently downgrade to `testing`). |
+| `TC-SRC-05` | Source Resolution (`F19`) | `env: { NODE_ENV: "test" }` (no `APP_ENV`) | `ok: true`, `value.environment === "testing"` (`NODE_ENV=test` maps to `"testing"`). |
+| `TC-SRC-06` | Env Safety (`F20`) | `env: { APP_ENV: "staging", NODE_ENV: "production", APP_DEPLOYMENT_PROFILE: "single-instance-production", HTTP_PORT: "8080", DATABASE_URL: "postgresql://u:p@h:5432/db" }` | `ok: true`, `environment === "staging"`, `databaseInput.sslEnabled === true`. |
+| `TC-SRC-07` | Env Safety (`F20`) | `env: { APP_ENV: "production", NODE_ENV: "development" }` أو `overrides: { environment: "development" }` مع `env: { NODE_ENV: "production" }` | `ok: false`, `CROSS_FIELD_CONFLICT`. |
+| `TC-PRS-01` | Parsing (Boolean & `F21`) | `env: { HTTP_TRUST_PROXY: "false", DATABASE_SSL: "FALSE" }` | `ok: true`, `http.trustProxy === false`, `databaseInput.sslEnabled === false`. |
+| `TC-PRS-01B` | Trusted Proxy (`F21`) | `env: { HTTP_TRUST_PROXY: "true" }` أو `overrides: { http: { trustProxy: true } }` | `ok: false`, issue on `http.trustProxy` with code `UNSUPPORTED_IN_V1`. |
 | `TC-PRS-02` | Parsing (Boolean) | `env: { HTTP_TRUST_PROXY: "1" }` or `"yes"` or `""` | `ok: false`, issue on `http.trustProxy` with code `INVALID_TYPE` / `EMPTY_VALUE`. |
 | `TC-PRS-03` | Parsing (Numeric) | `env: { HTTP_PORT: " 8080 " }` | `ok: true`, `value.http.port === 8080`. |
 | `TC-PRS-04` | Parsing (Numeric) | `env: { HTTP_PORT: "0" }` or `"65536"` | `ok: false`, issue on `http.port` with code `OUT_OF_RANGE`. |
@@ -1034,7 +1057,10 @@ flowchart LR
 | `TC-VAL-04` | Validation (SQL Ident) | `env: { DATABASE_SCHEMA: "public; DROP TABLE x;" }` | `ok: false`, issue on `databaseInput.schema` with code `INVALID_FORMAT`. |
 | `TC-SEC-01` | Error & Secret Safety | `env: { DATABASE_URL: "http://super-secret-token@host/db" }` | `ok: false`; `JSON.stringify(result.error)` and `formatConfigurationErrorForLog(result.error)` MUST NOT contain `"super-secret-token"`. |
 | `TC-SEC-02` | Error & Secret Safety | Valid config with `DATABASE_URL: "postgresql://u:top-secret-pw@h:5432/db"` | `createSafeConfigDiagnosticSummary(value)` has `databaseConnectionUrl === "[REDACTED]"` and stringified summary MUST NOT contain `"top-secret-pw"`. |
-| `TC-IMM-01` | State & Immutability | Valid `loadApplicationConfig()` result | `Object.isFrozen(value)`, `Object.isFrozen(value.http)`, `Object.isFrozen(value.modules.enabled)`, `Object.isFrozen(value.databaseInput)` are all `true`; mutation throws `TypeError`. |
+| `TC-IMM-01` | State & Immutability (`F29`) | Valid `loadApplicationConfig({ env, overrides })` with caller-owned objects/arrays | Output is frozen (`Object.isFrozen(value)` & nested); **caller-owned `env`, `overrides`, and `overrides.modules.enabled` remain unfrozen & unmutated**, and mutating caller array afterwards does NOT alter `value.modules.enabled`. |
+| `TC-VAL-05` | Deployment Profile (`F22`) | `env: { APP_DEPLOYMENT_PROFILE: "multi-instance-production" }` (or `standalone-service` / `distributed-worker`) | `ok: false`, `UNSUPPORTED_IN_V1` on `deploymentProfile` (no silent fallback). |
+| `TC-VAL-06` | Production/Staging TLS (`F37`) | `env: { APP_ENV: "staging", APP_DEPLOYMENT_PROFILE: "single-instance-production", HTTP_PORT: "8080", DATABASE_URL: "postgresql://u:p@h:5432/db", DATABASE_SSL: "false" }` | `ok: false`, `CROSS_FIELD_CONFLICT` on `databaseInput.sslEnabled`. |
+| `TC-OVR-01` | Override Safety (`F25`) | `overrides` containing unknown key, `null` value, or `__proto__` | `ok: false`, `UNKNOWN_OVERRIDE_KEY` / `INVALID_TYPE` / `UNSAFE_OVERRIDE` (no silent ignore). |
 | `TC-ARC-01` | Architecture Boundary | Static import inspection of `src/core/config/**` | Zero imports from `src/infrastructure/**`, `src/modules/**`, `src/core/bootstrap.ts`, `src/core/module-manager/**`, or third-party packages; zero calls to `process.exit()`. |
 
 ### 16.6 Future Integration Tests (Blocked Until Downstream Groups Exist)
@@ -1095,19 +1121,19 @@ const result = loadApplicationConfig({
 });
 ```
 
-#### Example 4 — Resulting Validated & Frozen `ApplicationConfig` (from Example 1)
-```json
-{
-  "environment": "development",
-  "deploymentProfile": "local-development",
-  "applicationName": "Rahaal ERP",
-  "serviceName": "rahaal-backend",
-  "http": { "host": "127.0.0.1", "port": 3000, "trustProxy": false },
-  "logging": { "level": "debug" },
-  "modules": { "enabled": ["sales", "inventory"] },
-  "databaseInput": { "connectionUrl": undefined, "sslEnabled": false, "schema": undefined },
-  "apiEngineInput": { "configProfile": "default" }
-}
+#### Example 4 — Resulting Validated & Frozen `ApplicationConfig` (from Example 1) (`F26`, `F27`)
+```typescript
+const validatedConfig: ApplicationConfig = {
+  environment: "development",
+  deploymentProfile: "local-development",
+  applicationName: "Rahaal ERP",
+  serviceName: "erp-backend",
+  http: { host: "127.0.0.1", port: 3000, trustProxy: false },
+  logging: { level: "debug" },
+  modules: { enabled: ["sales", "inventory"] },
+  databaseInput: { connectionUrl: undefined, sslEnabled: false, schema: undefined },
+  apiEngineInput: { configProfile: "default" },
+};
 ```
 
 #### Example 5 — Invalid Input & Missing Required Value in Production (`input.env`)
@@ -1213,6 +1239,7 @@ HTTP_TRUST_PROXY=yes
 | Module discovery, activation & effective availability behavior | `G07` | `Future System-Owned Decision` |
 | API Engine configuration schema, runtime snapshots, policy defaults, operational limits (`BE-C038`) | `G08` | `Future System-Owned Decision` |
 | Application startup sequence, graceful shutdown, and `process.exit()` codes | `G09` | `Future System-Owned Decision` |
+| Explicit Trusted Proxy Policy (proxy topology, hop count, CIDR, client IP / `X-Forwarded-*` trust) (`F21`) | `G08` / `G09` | `Future System-Owned Decision` |
 | Final production environment values & secret vault / deployment orchestration | `Implementation / Deployment` | `Deferred Deployment Decision` |
 
 ---

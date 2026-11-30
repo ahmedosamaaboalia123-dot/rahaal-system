@@ -10,7 +10,7 @@
 | **Group ID** | `G01` |
 | **Group Name** | Technology & Engineering Standards |
 | **Project Stage** | Stage 02 — Technical Design (`In Progress`) |
-| **Document Version** | `1.0` |
+| **Document Version** | `1.1` *(Revision 1.1: تصحيحات `F01`, `F02`, `F03`, `F05`, `F06`, `F07` — توحيد تصنيف التقنيات وفصل القوة المعيارية عن حالة الاعتماد وإضافة معيار التحقق من العقود العابرة للمجموعات)* |
 | **Document Status** | `Draft — Pending Owner Approval` |
 | **Scope** | تأسيس المعايير الهندسية والتقنية الموحدة للـ Technology Stack، المعمارية، البرمجة، العقود والتواصل، قواعد البيانات، الإعدادات، الأمن، إدارة الأخطاء، المراقبة، والاختبارات عبر كامل مشروع `rahaal-system`، دون اختراع قرارات معمارية أو كتابة كود تنفيذي أو ملفات تهيئة. |
 | **Related Architecture References** | [Final_Backend_Architecture_Report_Updated.md](../backend-structure-plan/Final_Backend_Architecture_Report_Updated.md)، [# Frontend Architecture — Master.txt](../frontend-structure-plan/%23%20Frontend%20Architecture%20%E2%80%94%20Master.txt) |
@@ -144,15 +144,51 @@ graph TB
 
 ## 06. Standards Classification and Applicability
 
-### 6.1 Normative Keywords
+### 6.1 Normative Strength vs. Decision Status (`F03`)
 
-| Keyword | Meaning | Authority Basis |
-|---|---|---|
-| `MUST` | متطلب إلزامي واجب التطبيق | قرار معماري معتمد أو معيار أساسي مقبول |
-| `MUST NOT` | سلوك محظور معماريًا أو هندسيًا | قيد صريح في المعمارية أو الأمن |
-| `SHOULD` | افتراض هندسي موصى به؛ يجوز الاستثناء بمبرر موثق | ممارسة هندسية قياسية متوافقة مع المعمارية |
-| `MAY` | خيار مسموح به عند ملاءمة السياق | مرونة تنفيذية غير ملزمة |
-| `PENDING` | مقترح تقني لم يُعتمد نهائيًا بعد | يتطلب موافقة صاحب المشروع أو حسمًا في `G02`–`G25` |
+يفصل هذا المستند (وكذلك `G02`–`G05`) بين بُعدين مستقلين تمامًا لمنع التباس الإلزام بالاعتماد:
+
+#### 1. Normative Strength (القوة المعيارية عند التطبيق)
+
+| Keyword | Meaning |
+|---|---|
+| `MUST` | متطلب إلزامي واجب التطبيق بمجرد دخول القاعدة حيز الاعتماد |
+| `MUST NOT` | سلوك محظور صراحةً بمجرد دخول القاعدة حيز الاعتماد |
+| `SHOULD` | افتراض هندسي موصى به؛ يجوز الاستثناء بمبرر موثق |
+| `MAY` | خيار مسموح به عند ملاءمة السياق |
+
+#### 2. Decision Status (حالة الاعتماد الحالية)
+
+| Decision Status | Meaning & Binding Applicability |
+|---|---|
+| `Architecture Baseline` | قرار معماري مثبت في وثائق الأساس المعتمدة — **ملزم حاليًا** |
+| `Approved` | قرار تقني اعتمده صاحب المشروع صراحةً — **ملزم حاليًا** |
+| `Proposed` / `Pending Owner Approval` | مقترح تصميم تقني قيد المراجعة — **لا يصبح ملزمًا إلا بعد اعتماد صاحب المشروع** (حتى لو حمل قوة معيارية `MUST` لسلوكه المستقبلي بعد الاعتماد) |
+| `Conditional` | مشروط باستيفاء حدود تكامل أو اعتماد قرار آخر |
+| `Deferred` | مؤجل لمجموعة تصميمية لاحقة أو لمرحلة التنفيذ |
+| `Prohibited` / `Rejected` / `Superseded` | محظور أو مرفوض أو مستبدل بقرار أحدث |
+
+> **قاعدة تفسيرية (`F03`):** وجود الكلمة `MUST` بجانب مقترح حالته `Proposed — Pending Owner Approval` يعني أن القاعدة ستكون إلزامية **بعد اعتمادها فقط**، ولا يعني أنها معتمدة حاليًا.
+
+### 6.3 Cross-Group Contract Verification Standard (`F06`)
+
+لكل عقد عام يُستهلك عبر مجموعة تصميمية أخرى، يجب التحقق صراحةً من النقاط الأربعة عشر التالية:
+1. مالك التعريف (`Definition Owner`).
+2. الاسم المصدّر الدقيق (`Exact Exported Name`).
+3. المسار المقترح الدقيق (`Exact Proposed Source Path`).
+4. أنواع المدخلات (`Input Types`).
+5. أنواع المخرجات (`Return Types`).
+6. الحقول الإلزامية والاختيارية (`Required / Optional`).
+7. القابلية للعدمية (`Nullability`).
+8. دلالات الأخطاء (`Error Semantics`).
+9. السلوك وقت التشغيل (`Runtime Behavior`).
+10. ملكية الحالة (`State Ownership`).
+11. الآثار الجانبية (`Side Effects`).
+12. متطلبات دورة الحياة (`Lifecycle Requirements`).
+13. التزامات المستهلك (`Consumer Obligations`).
+14. التوافق مع المجموعات السابقة (`Upstream Compatibility`).
+
+يُمنع على أي مجموعة لاحقة إعادة تعريف عقد سابق بدلالات مختلفة. وعند استخدام حد بنيوي متوافق (`Structural Compatibility Boundary`) بدل الاستيراد المباشر، يجب إثبات التوافق البنيوي والدلالي صراحةً لأن التوافق البنيوي وحده لا يضمن التوافق الدلالي. وعند تعديل أي عقد سابق يجب تحديث جميع المستهلكين والأمثلة والرسوم والاختبارات وجاهزية التنفيذ المرتبطة به.
 
 ### 6.2 Traceability ID Scheme & Applicability
 
@@ -203,15 +239,15 @@ graph TB
 
 | Category | Technology | Architectural Location | Approval Status |
 |---|---|---|---|
-| Programming Language | `TypeScript` *(Proposed Unification)* | `frontend/src/` | `PENDING Owner Approval` *(Baseline uses JS+JSX+JSDoc; Engine used TS)* |
-| UI Library | `React` | `core/application-shell/`, `shared/components/`, `modules/*/presentation/` | `Approved (Baseline)` |
-| Build Tool | `Vite` | Frontend Dev Server & Bundler | `Approved (Baseline — Proposed Library)` |
-| Routing | `React Router` | `core/routing/` | `Proposed — Pending Owner Approval` |
-| Styling | `CSS Modules` + `CSS Variables` | `shared/identifier/`, `shared/components/`, `presentation/` | `Proposed — Pending Owner Approval` |
-| Server State | `TanStack Query` | `modules/*/data-gateway/` (`state/` / `cache/`) | `Proposed — Pending Owner Approval` |
-| Local UI State | `React State` & `Context` | Components & `core/providers/` | `Approved / Proposed` |
-| Runtime Validation | `Zod` | Frontend Boundaries & Form/API Schemas | `Proposed — Pending Owner Approval` |
-| Package Manager | `npm` | Repository dependency management | `Proposed — Pending Owner Approval` |
+| Programming Language | `JavaScript + JSX + JSDoc` *(Baseline)* / `TypeScript` *(Proposed Unification)* | `frontend/src/` | `Architecture Baseline` (`JS+JSX+JSDoc`; Engine design referenced `TS`) / `Proposed Technology — Pending Owner Approval` (`TS Unification`) |
+| UI Library | `React` | `core/application-shell/`, `shared/components/`, `modules/*/presentation/` | `Architecture Baseline` |
+| Build Tool | `Vite` | Frontend Dev Server & Bundler | `Proposed Technology — Pending Owner Approval` *(referenced as build proposal in `FE Master §29.1`, not yet independently approved)* |
+| Routing | `React Router` | `core/routing/` | `Proposed Technology — Pending Owner Approval` |
+| Styling | `CSS Modules` + `CSS Variables` | `shared/identifier/`, `shared/components/`, `presentation/` | `Proposed Technology — Pending Owner Approval` |
+| Server State | `TanStack Query` | `modules/*/data-gateway/` (`state/` / `cache/`) | `Conditional Technology — Pending Owner Approval` |
+| Local UI State | `React State` & `React Context` | Components & `core/providers/` | `Architecture Baseline` *(native React primitives)* / `Proposed Technology` *(Provider conventions in `G21`)* |
+| Runtime Validation | `Zod` | Frontend Boundaries & Form/API Schemas | `Proposed Technology — Pending Owner Approval` |
+| Package Manager | `npm` | Repository dependency management | `Proposed Technology — Pending Owner Approval` |
 
 1. **`G01-TECH-08` — Frontend Language Decision (`PENDING`):**
    - **الوضع المعماري الحالي:** يحدد كتالوج الفرونت إند العام استخدام `JavaScript` و`JSX` مع `JSDoc` (`FE Master §29.1 L2913`)، بينما استُخدم `TypeScript` في تصميم محرك الـ API السابق (`FE Master §37.1 L3781`).
@@ -236,8 +272,8 @@ graph TB
 |---|---|---|---|
 | Version Control | `Git` | تتبع التغييرات وإدارة الفروع وفق تدفق عمل واضح | `Approved (In Use)` |
 | Repository Platform | `GitHub` | استضافة المستودع ومراجعة الكود (`rahaal-system`) | `Approved (In Use)` |
-| Code Quality | `ESLint` | فرض قواعد الجودة وحدود الاستيراد والطبقات (إعداده في `G02`) | `Proposed — Pending Approval` |
-| Formatting | `Prettier` | توحيد تنسيق الكود تلقائيًا (إعداده في `G02`) | `Proposed — Pending Approval` |
+| Code Quality | `ESLint` | فرض قواعد الجودة وحدود الاستيراد والطبقات (تُوصّف قواعدها في `G02` وتُنشأ ملفاتها في مرحلة `Implementation`) | `Proposed Technology — Pending Owner Approval` |
+| Formatting | `Prettier` | توحيد تنسيق الكود تلقائيًا (تُوصّف قواعدها في `G02` وتُنشأ ملفاتها في مرحلة `Implementation`) | `Proposed Technology — Pending Owner Approval` |
 | Editor Consistency | `EditorConfig` | توحيد ترميز الملفات والمسافات البادئة عبر المحررات | `Proposed — Pending Approval` |
 | Unit Testing | `Vitest` | اختبارات الوحدات والتكامل السريعة (`FE` / مقترح عام) | `Proposed — Pending Approval` |
 | Backend API Testing | `Supertest` | اختبار طبقة HTTP Adapter ونقاط نهاية API Engine (`G08`) | `Proposed — Pending Approval` |
@@ -695,15 +731,17 @@ graph BT
 | Technology / Decision | Classification | Current Status | Notes / Owner Action Required |
 |---|---|---|---|
 | `Node.js`, `TypeScript` (BE), `Express.js` (Adapter), `PostgreSQL`, `Raw SQL` | Existing Approved Technology | `Approved (Baseline)` | مثبتة في `BE Report` |
-| `React`, `Vite` (FE) | Existing / Proposed Baseline | `Approved / Baseline` | مثبتة في `FE Master` (§29.1 مقترح تنفيذي) |
-| `No ORM` / `No Premature Microservices/K8s/Broker` | Existing Approved Restriction | `Approved (Baseline)` | إلزام معماري (`BE Report §1–§2`, `FE Master §36`) |
-| `Frontend TypeScript Unification` | Proposed Technology Decision | `PENDING Owner Approval` | يتطلب حسمًا رسميًا مقابل `JS + JSX + JSDoc` (`FE Master §29.1, §37.1`) |
-| `node-postgres (pg)` | Proposed Driver | `PENDING Owner Approval` | متوافق مع Raw SQL؛ يُصمم API الخاص به في `G05` |
-| `Zod` (BE & FE Runtime Validation) | Proposed Library | `PENDING Owner Approval` | لا يستبدل قواعد الأعمال أو الصلاحيات |
-| `TanStack Query` | Proposed Library | `PENDING Owner Approval` | مشروط بعدم تكرار مسؤوليات `Frontend API Engine` (`G13`, `G18`) |
-| `React Router` (Selection & Details) | Proposed Library | `PENDING Owner Approval` | يُفصل تصميمه في `G21` |
-| `CSS Modules` & `CSS Variables` | Proposed Styling Strategy | `PENDING Owner Approval` | يتكامل مع `G15`–`G17` و`G22` |
-| `npm`, `ESLint`, `Prettier`, `EditorConfig` | Proposed Tooling | `PENDING Owner Approval` | تُنشأ إعداداتها في `G02` |
+| `React` (UI Library) | `Architecture Baseline` | `Architecture Baseline` | مثبت في `FE Master` |
+| `Vite` (Build Tool) | `Proposed Technology` | `Pending Owner Approval` | ورد كمقترح بناء في `FE Master §29.1` ولم يُعتمد مستقلًا بعد |
+| `React State` & `React Context` | `Architecture Baseline` / `Proposed Usage` | `Architecture Baseline` (primitives) / `Pending Owner Approval` (Provider scope in `G21`) | آليات React الأصلية مع حصر نطاق `Context` في `G21` |
+| `No ORM` / `No Premature Microservices/K8s/Broker` | `Prohibited Technology` | `Architecture Baseline` | إلزام معماري (`BE Report §1–§2`, `FE Master §36`) |
+| `Frontend TypeScript Unification` | `Proposed Technology` | `Pending Owner Approval` | يتطلب حسمًا رسميًا مقابل خط الأساس `JS + JSX + JSDoc` (`FE Master §29.1`) وتمييزه عن إشارات `TS` في تصميم محرك الـ API (`FE Master §37.1`)؛ يؤثر مباشرةً على `G10`–`G23` |
+| `node-postgres (pg)` | `Proposed Technology` | `Pending Owner Approval` | متوافق مع Raw SQL؛ صُممت عقوده في `G05` |
+| `Zod` (BE & FE Runtime Validation) | `Proposed Technology` | `Pending Owner Approval` | لا يستبدل قواعد الأعمال أو الصلاحيات |
+| `TanStack Query` | `Conditional Technology` | `Pending Owner Approval` | مشروط بعدم تكرار مسؤوليات `Frontend API Engine` (`G13`, `G18`) |
+| `React Router` (Selection & Details) | `Proposed Technology` | `Pending Owner Approval` | يُفصل تصميمه في `G21` |
+| `CSS Modules` & `CSS Variables` | `Proposed Technology` | `Pending Owner Approval` | يتكامل مع `G15`–`G17` و`G22` |
+| `npm`, `ESLint`, `Prettier`, `EditorConfig` | `Proposed Technology` | `Pending Owner Approval` | تُوصّف اتفاقياتها في `G02` وتُنشأ ملفات تهيئتها الفعلية في مرحلة `Implementation` (`F05`) |
 | `Vitest`, `Supertest`, `React Testing Library`, `Playwright` | Proposed Testing Stack | `PENDING Owner Approval` | أدوات الاختبار المقترحة لكل طبقة |
 | `Docker`, `Docker Compose` | Proposed Infrastructure Tooling | `PENDING Owner Approval` | تُعدّ ملفاتها عند جاهزية بيئة التنفيذ |
 | Exact Package & Runtime Versions | Deferred Technical Selection | `Deferred to Implementation Env` | تُحدد عند تهيئة بيئة التنفيذ المعتمدة |
@@ -741,7 +779,16 @@ graph BT
 
 ## 22. Group G01 Acceptance Criteria
 
-تُعد وثيقة `G01` مكتملةً وجاهزةً لمراجعة صاحب المشروع عند استيفاء البنود الخمسة عشر التالية:
+### 22.1 Technical Design Acceptance Dimensions (`F07`)
+
+لا يُعلن أي مستند تصميم تقني «جاهزًا للتنفيذ» لمجرد اكتمال عناوينه، بل يُميّز صراحةً بين خمس درجات مستقلة:
+1. **Documentation Completeness:** وجود جميع الأقسام والمخططات المطلوبة.
+2. **Technical Design Completeness:** تعريف العقود والخوارزميات والملكية ودلالات الفشل كاملةً.
+3. **Cross-Group Consistency:** تطابق العقود وحدود الملكية مع المجموعات السابقة واللاحقة.
+4. **Implementation Readiness:** قدرة وكيل البرمجة على التنفيذ دون اختراع سلوك تقني جوهري.
+5. **Implementation Validation:** ترجمة الكود الفعلي وتشغيل الاختبارات (تبقى `NOT EXECUTED` طوال مرحلة التصميم التقني).
+
+### 22.2 Group G01 Checklist
 1. وجود الوثيقة في المسار الصحيح (`docs/technical-design/G01_Technology_And_Engineering_Standards.md`).
 2. تغطية شاملة للأقسام العشرة (`G01.01` – `G01.10`).
 3. الارتكاز الكامل على الوثيقتين المعماريتين الأصليتين.
@@ -763,7 +810,7 @@ graph BT
 ## 23. Relevant Future Design Groups
 
 تعتمد المجموعات التصميمية اللاحقة (`G02`–`G25`) على `G01` كمرجع حاكم:
-- **`G02` (Project Structure & Development Conventions):** يترجم معايير `G01.01` و`G01.03` إلى هيكل مجلدات فعلي وقواعد استيراد وتهيئة أدوات الجودة (بعد حسم لغة الفرونت إند).
+- **`G02` (Project Structure & Development Conventions):** يترجم معايير `G01.01` و`G01.03` إلى هيكل مجلدات واتفاقيات استيراد وتوصيف لقواعد أدوات الجودة، بينما تُنشأ ملفات التهيئة الفعلية (`ESLint`, `Prettier`, `tsconfig`, `Docker`, `CI/CD`) في مرحلة التنفيذ (`Stage 03 — Implementation`) (`F05`).
 - **`G03`–`G09` (Backend Design):** تطبق قواعد `Node/TS/Express-Adapter/PostgreSQL/Raw-SQL/Security/Errors/Observability` على تفاصيل المكونات والعقود.
 - **`G10`–`G23` (Frontend Design):** تطبق قواعد `React/Vite/State/Storage/API Engine/Security/Testing` مع احترام حالة `JS vs TS` وحدود `TanStack Query`.
 - **`G24`–`G25` (Integration & Final Review):** تتحقق من توافق العقود العابرة للطرفين ومطابقة التصميم الشامل لمعايير `G01`.
